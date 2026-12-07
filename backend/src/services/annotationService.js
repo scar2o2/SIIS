@@ -17,7 +17,11 @@ async function createAnnotatedImage({ buffer, image, detections }) {
       : ['waterlogging', 'trash_overflow'].includes(detection.issue_type)
         ? '#16a085'
         : '#1463d8'
-    const labelText = detection.class_name || detection.issue_type
+    const className = String(detection.class_name || '').trim()
+    const normalizedClassName = className.toLowerCase().replace(/[_\s-]/g, '')
+    const labelText = normalizedClassName === 'd20'
+      ? 'road_crack'
+      : className || detection.issue_type
     const label = `${index + 1}. ${labelText} ${Math.round(detection.confidence * 100)}%`
     const labelWidth = Math.max(140, label.length * 8 + 16)
     const labelY = Math.max(20, y1)

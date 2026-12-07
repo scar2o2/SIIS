@@ -1,0 +1,585 @@
+==============================
+POTHOLE: ai-service/models/pothole/FINAL_POTHOLE_100E.ipynb
+==============================
+Total cells: 47
+Cell 2 Out: Requirement already satisfied: cuda-bindings<13,>=12.9.4 in /usr/local/lib/python3.13/dist-packages (from torch>=1.8.0->ultralytics) (12.9.7)
+Cell 2 Out: Requirement already satisfied: cuda-pathfinder~=1.1 in /usr/local/lib/python3.13/dist-packages (from cuda-bindings<13,>=12.9.4->torch>=1.8.0->ultralytics) (1.8.0)
+Cell 2 Out: Installing collected packages: pillow-avif-plugin, filetype, pi-heif, matplotlib, ultralytics-platform, typer, roboflow, ultralytics-thop, ultralytics
+Cell 2 Out: Attempting uninstall: matplotlib
+Cell 2 Out: Found existing installation: matplotlib 3.10.0
+Cell 2 Out: Uninstalling matplotlib-3.10.0:
+Cell 2 Out: Successfully uninstalled matplotlib-3.10.0
+Cell 2 Out: Attempting uninstall: typer
+Cell 2 Out: Found existing installation: typer 0.27.2
+Cell 2 Out: Uninstalling typer-0.27.2:
+Cell 2 Out: Successfully uninstalled typer-0.27.2
+Cell 2 Out: Successfully installed filetype-1.2.0 matplotlib-3.11.2 pi-heif-1.4.0 pillow-avif-plugin-1.6.0 roboflow-1.4.2 typer-0.25.1 ultralytics-8.4.148 ultralytics-platform-0.1.40 ultralytics-thop-2.1.6
+Cell 12 Out: project: pothole-segmentation-g6hbh
+Cell 12 Out: url: https://universe.roboflow.com/gp-grakz/pothole-segmentation-g6hbh/dataset/14
+Cell 14 Out: {'names': ['Manhole', 'Pothole', 'Unmarked Bump'], 'nc': 3, 'roboflow': {'license': 'CC BY 4.0', 'project': 'pothole-segmentation-g6hbh', 'url': 'https://universe.roboflow.com/gp-grakz/pothole-segmentation-g6hbh/dataset/14', 'version': 14, 'workspace': 'gp-grakz'}, 'test': '../test/images', 'train': '../train/images', 'val': '../valid/images'}
+Cell 30 Code: If GPU memory is insufficient, reduce `batch` from 16 to 8.
+Cell 31 Code: model = YOLO(MODEL_WEIGHTS)
+Cell 31 Code: results = model.train(
+Cell 31 Code: data=local_yaml_path,
+Cell 31 Code: epochs=100,
+Cell 31 Code: imgsz=640,
+Cell 31 Code: batch=16,
+Cell 31 Out: [34m[1mengine/trainer: [0magnostic_nms=False, amp=True, angle=1.0, augment=False, auto_augment=randaugment, batch=16, bgr=0.0, box=7.5, cache=False, cfg=None, channels_last=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, cls_remap=True, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=/content/roboflow_pothole.yaml, degrees=0.0, deterministic=True, device=0, dfl=1.5, dgrad=0.5, dis=6.0, distill_model=None, dlam=1.0, dlog=1.0, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=100, erasing=0.4, exist_ok=True, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, iou=0.7, keras=False, kobj=1.0, line_width=None, lr0=0.01, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.0, mode=train, model=yolo26n-seg.pt, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=roboflow_pothole_v14_100, nbs=64, nms=None, opset=None, optimize=False, optimizer=auto, overlap_mask=True, patience=100, perspective=0.0, plots=True, pose=12.0, pretrained=True, profile=False, project=/content/drive/MyDrive/PTM/pothole_training, quantize=None, rect=False, resume=False, retina_masks=False, rle=1.0, save=True, save_conf=False, save_crop=False, save_dir=/content/drive/MyDrive/PTM/pothole_training/roboflow_pothole_v14_100, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=segment, time=None, tracker=tracktrack.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=2, workspace=None
+Cell 31 Out: [34m[1moptimizer:[0m 'optimizer=auto' found, ignoring 'lr0=0.01' and 'momentum=0.937' and determining best 'optimizer', 'lr0' and 'momentum' automatically...
+Cell 31 Out: Plotting labels to /content/drive/MyDrive/PTM/pothole_training/roboflow_pothole_v14_100/labels.jpg...
+Cell 31 Out: Logging results to [1m/content/drive/MyDrive/PTM/pothole_training/roboflow_pothole_v14_100[0m
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.3s/it 13.3s
+Cell 31 Out: all        300        566      0.916      0.205      0.227      0.129      0.922      0.205      0.232      0.138
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.1it/s 4.8s
+Cell 31 Out: all        300        566       0.91      0.227      0.237       0.14      0.933      0.213       0.24      0.142
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.4it/s 4.2s
+Cell 31 Out: all        300        566      0.905      0.213      0.224      0.134      0.891      0.224      0.223      0.139
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.3s
+Cell 31 Out: all        300        566      0.574      0.235      0.243      0.148      0.585      0.233      0.246      0.154
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 31 Out: all        300        566       0.88      0.227      0.231      0.139      0.895      0.214      0.232      0.145
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.9it/s 5.3s
+Cell 31 Out: all        300        566      0.917      0.224      0.249      0.152      0.919      0.223      0.251      0.154
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.7it/s 5.9s
+Cell 31 Out: all        300        566      0.908      0.226      0.247      0.153      0.911      0.228      0.251      0.159
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.7it/s 5.8s
+Cell 31 Out: all        300        566      0.917      0.218      0.239      0.149      0.913      0.224       0.24      0.152
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.8it/s 5.7s
+Cell 31 Out: all        300        566      0.913      0.236      0.279      0.182      0.926      0.227       0.28      0.171
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 31 Out: all        300        566       0.92      0.241      0.348      0.238      0.926      0.245      0.354      0.223
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.2it/s 4.6s
+Cell 31 Out: all        300        566       0.92      0.239      0.336      0.216      0.934      0.233      0.339      0.219
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.6it/s 6.2s
+Cell 31 Out: all        300        566       0.71      0.317      0.319      0.205      0.706      0.312      0.313      0.219
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 31 Out: all        300        566      0.609      0.324      0.275      0.169      0.607      0.323      0.272      0.174
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.2it/s 4.5s
+Cell 31 Out: all        300        566      0.801      0.332      0.343      0.228        0.8      0.331      0.341       0.23
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.6it/s 6.1s
+Cell 31 Out: all        300        566      0.571      0.358      0.366      0.251      0.569      0.354      0.362      0.243
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.2it/s 4.5s
+Cell 31 Out: all        300        566       0.74      0.418      0.429      0.291       0.74      0.418      0.427      0.289
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.2it/s 4.5s
+Cell 31 Out: all        300        566      0.675      0.409      0.374      0.244      0.674      0.408      0.374      0.231
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.6it/s 6.2s
+Cell 31 Out: all        300        566      0.873       0.39      0.419      0.256      0.873      0.387      0.418      0.265
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 31 Out: all        300        566      0.834      0.412       0.41      0.276      0.834      0.411      0.411      0.264
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.3s
+Cell 31 Out: all        300        566      0.884      0.395      0.413      0.275      0.884      0.394      0.414       0.27
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.0it/s 5.1s
+Cell 31 Out: all        300        566      0.804        0.4      0.431      0.302      0.808      0.403      0.433      0.287
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.6it/s 6.1s
+Cell 31 Out: all        300        566      0.784      0.399      0.396      0.258      0.782      0.395      0.394      0.272
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 31 Out: all        300        566      0.898      0.382      0.428      0.276      0.897      0.381      0.427      0.276
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 31 Out: all        300        566      0.357      0.379      0.377      0.246      0.351      0.377      0.375       0.26
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.0it/s 5.0s
+Cell 31 Out: all        300        566      0.725      0.352      0.371      0.255      0.727      0.355      0.372      0.253
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.7it/s 5.9s
+Cell 31 Out: all        300        566      0.881      0.312      0.373      0.255      0.881      0.313      0.374      0.249
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.2it/s 4.5s
+Cell 31 Out: all        300        566      0.739      0.417      0.413      0.289      0.739      0.417      0.412      0.267
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 31 Out: all        300        566      0.789      0.374      0.395      0.267      0.789      0.374      0.402      0.285
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.0it/s 5.0s
+Cell 31 Out: all        300        566      0.887      0.412      0.437      0.309      0.887      0.412      0.437      0.296
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.8it/s 5.4s
+Cell 31 Out: all        300        566       0.75      0.394      0.391      0.269       0.75      0.395      0.391       0.28
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.3s
+Cell 31 Out: all        300        566      0.643      0.461      0.351      0.243      0.644       0.46      0.348      0.236
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.2it/s 4.5s
+Cell 31 Out: all        300        566       0.91      0.413      0.444      0.297      0.909      0.413      0.444      0.291
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.6it/s 6.1s
+Cell 31 Out: all        300        566      0.841      0.301      0.385      0.262      0.839      0.299      0.386       0.27
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.1it/s 4.8s
+Cell 31 Out: all        300        566      0.882      0.415      0.441      0.314      0.883      0.417      0.444      0.304
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 31 Out: all        300        566      0.889      0.407      0.441      0.306      0.891      0.408      0.446      0.306
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.0it/s 5.1s
+Cell 31 Out: all        300        566      0.875      0.397      0.458      0.302      0.875      0.397      0.457      0.291
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.7it/s 5.9s
+Cell 31 Out: all        300        566      0.874      0.428      0.479       0.32      0.874      0.429       0.48      0.312
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 31 Out: all        300        566      0.887      0.327      0.394      0.282      0.873      0.332      0.392      0.265
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 31 Out: all        300        566      0.835      0.335      0.425      0.283      0.836      0.335      0.402      0.286
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.8it/s 5.6s
+Cell 31 Out: all        300        566      0.773      0.411      0.411      0.281      0.771      0.409      0.398      0.269
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.9it/s 5.2s
+Cell 31 Out: all        300        566      0.726      0.415      0.413       0.29      0.727      0.416      0.411      0.285
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 31 Out: all        300        566      0.759      0.424      0.405      0.296      0.761      0.425      0.411      0.293
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.0it/s 4.9s
+Cell 31 Out: all        300        566       0.77       0.44      0.475       0.34       0.77       0.44      0.482      0.315
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.0it/s 4.9s
+Cell 31 Out: all        300        566      0.897      0.408      0.439      0.305      0.897      0.409      0.443      0.298
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.3s
+Cell 31 Out: all        300        566      0.907      0.293      0.387      0.275      0.908      0.291      0.387       0.26
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.7it/s 5.9s
+Cell 31 Out: all        300        566      0.918        0.4      0.429       0.31      0.917        0.4      0.428      0.288
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 31 Out: all        300        566      0.764      0.424      0.433      0.312      0.767      0.426      0.436      0.298
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.3s
+Cell 31 Out: all        300        566      0.545      0.463      0.485      0.339      0.545      0.458      0.484      0.304
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.9it/s 5.3s
+Cell 31 Out: all        300        566      0.862       0.33       0.41      0.278      0.328      0.699      0.509      0.309
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.1it/s 4.8s
+Cell 31 Out: all        300        566      0.885      0.468      0.496      0.352      0.887       0.47        0.5      0.324
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.3s
+Cell 31 Out: all        300        566      0.903      0.401       0.44      0.329      0.904      0.403      0.441      0.315
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.1it/s 4.9s
+Cell 31 Out: all        300        566      0.827      0.326      0.417      0.268      0.841      0.321      0.426      0.272
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.6it/s 6.1s
+Cell 31 Out: all        300        566      0.901      0.419       0.47       0.31      0.901      0.422      0.512      0.331
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.0it/s 5.1s
+Cell 31 Out: all        300        566      0.895      0.413      0.455      0.287      0.895      0.413      0.455      0.304
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.3s
+Cell 31 Out: all        300        566      0.805      0.399      0.427      0.305      0.805      0.399      0.427      0.291
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 31 Out: all        300        566      0.763      0.421      0.421      0.291      0.762       0.42      0.424      0.278
+Cell 31 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.0it/s 5.0s
+Cell 31 Out: all        300        566      0.734      0.418      0.451      0.311      0.733      0.417       0.45      0.297
+Cell 32 Code: model = YOLO(checkpoint)
+Cell 32 Code: results = model.train(
+Cell 32 Out: [34m[1mengine/trainer: [0magnostic_nms=False, amp=True, angle=1.0, augment=False, auto_augment=randaugment, batch=16, bgr=0.0, box=7.5, cache=False, cfg=None, channels_last=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, cls_remap=True, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=/content/roboflow_pothole.yaml, degrees=0.0, deterministic=True, device=0, dfl=1.5, dgrad=0.5, dis=6.0, distill_model=None, dlam=1.0, dlog=1.0, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=100, erasing=0.4, exist_ok=True, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, iou=0.7, keras=False, kobj=1.0, line_width=None, lr0=0.01, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.0, mode=train, model=/content/drive/MyDrive/PTM/pothole_training/roboflow_pothole_v14_100/weights/last.pt, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=roboflow_pothole_v14_100, nbs=64, nms=None, opset=None, optimize=False, optimizer=auto, overlap_mask=True, patience=100, perspective=0.0, plots=True, pose=12.0, pretrained=True, profile=False, project=/content/drive/MyDrive/PTM/pothole_training, quantize=None, rect=False, resume=/content/drive/MyDrive/PTM/pothole_training/roboflow_pothole_v14_100/weights/last.pt, retina_masks=False, rle=1.0, save=True, save_conf=False, save_crop=False, save_dir=/content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/pothole_training/roboflow_pothole_v14_100, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=segment, time=None, tracker=tracktrack.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.0, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=2, workspace=None
+Cell 32 Out: [34m[1moptimizer:[0m 'optimizer=auto' found, ignoring 'lr0=0.01' and 'momentum=0.937' and determining best 'optimizer', 'lr0' and 'momentum' automatically...
+Cell 32 Out: Plotting labels to /content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/pothole_training/roboflow_pothole_v14_100/labels.jpg...
+Cell 32 Out: Resuming training /content/drive/MyDrive/PTM/pothole_training/roboflow_pothole_v14_100/weights/last.pt from epoch 80 to 100 total epochs
+Cell 32 Out: Logging results to [1m/content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/pothole_training/roboflow_pothole_v14_100[0m
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.2s/it 12.3s
+Cell 32 Out: all        300        566       0.32       0.47      0.449      0.306      0.318      0.469      0.449      0.316
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.4it/s 4.2s
+Cell 32 Out: all        300        566      0.712      0.417      0.432      0.305      0.711      0.416      0.431      0.304
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.3s
+Cell 32 Out: all        300        566      0.384      0.426      0.452      0.306      0.384      0.426      0.453       0.31
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.4it/s 4.1s
+Cell 32 Out: all        300        566      0.352      0.429       0.48      0.336      0.352      0.429      0.479      0.328
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.0it/s 4.9s
+Cell 32 Out: all        300        566      0.928      0.415      0.502      0.368      0.931      0.417      0.503      0.361
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.2it/s 4.6s
+Cell 32 Out: all        300        566      0.931      0.409        0.5       0.36      0.931      0.408      0.501      0.353
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 32 Out: all        300        566      0.927      0.411      0.492      0.353      0.928      0.412      0.493      0.342
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.8it/s 5.6s
+Cell 32 Out: all        300        566      0.925      0.418      0.501      0.357      0.926      0.419      0.501      0.351
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.9it/s 5.3s
+Cell 32 Out: all        300        566      0.418      0.494      0.494       0.34      0.417      0.492      0.494      0.343
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.1it/s 4.7s
+Cell 32 Out: all        300        566      0.922      0.397      0.493       0.36      0.924      0.398      0.494      0.344
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.5it/s 4.0s
+Cell 32 Out: all        300        566      0.903      0.417      0.505      0.368      0.903      0.417      0.505      0.356
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.6it/s 3.9s
+Cell 32 Out: all        300        566      0.924      0.417      0.491       0.35      0.823      0.475      0.514      0.348
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.5it/s 4.0s
+Cell 32 Out: all        300        566      0.927      0.419      0.488      0.345      0.928       0.42      0.497      0.337
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.5it/s 3.9s
+Cell 32 Out: all        300        566      0.928      0.413      0.509       0.35       0.93      0.415      0.512      0.348
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.3s
+Cell 32 Out: all        300        566      0.931      0.409      0.501      0.364      0.932       0.41      0.502      0.353
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.8it/s 5.6s
+Cell 32 Out: all        300        566      0.767      0.429      0.472       0.34      0.408      0.475      0.484      0.331
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 32 Out: all        300        566      0.764       0.43      0.475      0.336      0.399      0.445      0.481       0.34
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.6it/s 3.9s
+Cell 32 Out: all        300        566      0.766      0.429      0.473       0.34      0.399       0.44       0.48      0.345
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.5it/s 4.0s
+Cell 32 Out: all        300        566      0.769       0.43      0.474      0.343      0.401      0.452       0.48      0.336
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.3it/s 4.4s
+Cell 32 Out: all        300        566      0.926      0.417      0.502      0.365      0.926      0.417      0.502      0.363
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 2.0it/s 5.0s
+Cell 32 Out: all        300        566      0.801      0.466       0.51      0.371      0.801      0.467       0.51      0.371
+Cell 32 Out: Optimizer stripped from /content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/pothole_training/roboflow_pothole_v14_100/weights/last.pt, 6.6MB
+Cell 32 Out: Optimizer stripped from /content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/pothole_training/roboflow_pothole_v14_100/weights/best.pt, 6.6MB
+Cell 32 Out: Validating /content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/pothole_training/roboflow_pothole_v14_100/weights/best.pt...
+Cell 32 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10/10 1.5s/it 15.1s
+Cell 32 Out: all        300        566      0.802      0.467       0.51      0.371      0.802      0.467       0.51      0.371
+Cell 32 Out: Speed: 0.4ms preprocess, 26.0ms inference, 0.0ms loss, 5.9ms postprocess per image
+Cell 32 Out: Results saved to [1m/content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/pothole_training/roboflow_pothole_v14_100[0m
+Cell 34 Code: trained_model = YOLO(best_model_path)
+Cell 34 Code: data=local_yaml_path,
+Cell 34 Code: imgsz=640,
+Cell 34 Code: batch=16,
+Cell 34 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Mask(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 19/19 2.3it/s 8.4s
+Cell 34 Out: all        300        566      0.802      0.467       0.51      0.371      0.802      0.467       0.51      0.362
+Cell 34 Out: Speed: 3.1ms preprocess, 7.0ms inference, 0.0ms loss, 4.1ms postprocess per image
+Cell 34 Out: curves: ['Precision-Recall(B)', 'F1-Confidence(B)', 'Precision-Confidence(B)', 'Recall-Confidence(B)', 'Precision-Recall(M)', 'F1-Confidence(M)', 'Precision-Confidence(M)', 'Recall-Confidence(M)']
+Cell 34 Out: [   0.021277,    0.021277,    0.021277, ...,    0.021277,    0.021277,           0]]), 'Recall', 'Precision'], [array([          0,    0.001001,    0.002002,    0.003003,    0.004004,    0.005005,    0.006006,    0.007007,    0.008008,    0.009009,     0.01001,    0.011011,    0.012012,    0.013013,    0.014014,    0.015015,    0.016016,    0.017017,    0.018018,    0.019019,     0.02002,    0.021021,    0.022022,    0.023023,
+Cell 34 Out: [          1,           1,           1, ...,           0,           0,           0]]), 'Confidence', 'Recall'], [array([          0,    0.001001,    0.002002,    0.003003,    0.004004,    0.005005,    0.006006,    0.007007,    0.008008,    0.009009,     0.01001,    0.011011,    0.012012,    0.013013,    0.014014,    0.015015,    0.016016,    0.017017,    0.018018,    0.019019,     0.02002,    0.021021,    0.022022,    0.023023,
+Cell 34 Out: [   0.021277,    0.021277,    0.021277, ...,    0.021277,    0.021277,           0]]), 'Recall', 'Precision'], [array([          0,    0.001001,    0.002002,    0.003003,    0.004004,    0.005005,    0.006006,    0.007007,    0.008008,    0.009009,     0.01001,    0.011011,    0.012012,    0.013013,    0.014014,    0.015015,    0.016016,    0.017017,    0.018018,    0.019019,     0.02002,    0.021021,    0.022022,    0.023023,
+Cell 34 Out: [          1,           1,           1, ...,           0,           0,           0]]), 'Confidence', 'Recall']]
+Cell 34 Out: keys: ['metrics/precision(B)', 'metrics/recall(B)', 'metrics/mAP50(B)', 'metrics/mAP50-95(B)', 'metrics/precision(M)', 'metrics/recall(M)', 'metrics/mAP50(M)', 'metrics/mAP50-95(M)']
+Cell 34 Out: results_dict: {'metrics/precision(B)': 0.80183509103353, 'metrics/recall(B)': 0.466804242548774, 'metrics/mAP50(B)': 0.5100950675835624, 'metrics/mAP50-95(B)': 0.37092171461583506, 'metrics/precision(M)': 0.80183509103353, 'metrics/recall(M)': 0.466804242548774, 'metrics/mAP50(M)': 0.5098635460130542, 'metrics/mAP50-95(M)': 0.3623508322801602, 'fitness': 0.7332725468959953}
+Cell 36 Out: Recall: 0.466804242548774
+Cell 36 Out: mAP50: 0.5100950675835624
+Cell 36 Out: mAP50-95: 0.37092171461583506
+Cell 43 Code: # model = YOLO(
+Cell 43 Out: Speed: 1.8ms preprocess, 30.4ms inference, 2.8ms postprocess per image at shape (1, 3, 448, 640)
+Cell 45 Code: model = YOLO(
+Cell 45 Code: model.train(resume=True)
+==============================
+ROAD CRACK: ai-service/models/road-crack/ROAD_CRACK_DETECTION_1_PATCHED.ipynb
+==============================
+FILE NOT FOUND
+==============================
+TRASH: ai-service/models/trash/FINAL_TRASH_ON_ROAD_100E.ipynb
+==============================
+Total cells: 27
+Cell 1 Out: Requirement already satisfied: cuda-bindings<13,>=12.9.4 in /usr/local/lib/python3.13/dist-packages (from torch>=1.8.0->ultralytics) (12.9.7)
+Cell 1 Out: Requirement already satisfied: cuda-pathfinder~=1.1 in /usr/local/lib/python3.13/dist-packages (from cuda-bindings<13,>=12.9.4->torch>=1.8.0->ultralytics) (1.8.0)
+Cell 1 Out: Installing collected packages: pillow-avif-plugin, filetype, pi-heif, matplotlib, ultralytics-platform, typer, roboflow, ultralytics-thop, ultralytics
+Cell 1 Out: Attempting uninstall: matplotlib
+Cell 1 Out: Found existing installation: matplotlib 3.10.0
+Cell 1 Out: Uninstalling matplotlib-3.10.0:
+Cell 1 Out: Successfully uninstalled matplotlib-3.10.0
+Cell 1 Out: Attempting uninstall: typer
+Cell 1 Out: Found existing installation: typer 0.27.2
+Cell 1 Out: Uninstalling typer-0.27.2:
+Cell 1 Out: Successfully uninstalled typer-0.27.2
+Cell 1 Out: Successfully installed filetype-1.2.0 matplotlib-3.11.2 pi-heif-1.4.0 pillow-avif-plugin-1.6.0 roboflow-1.4.2 typer-0.25.1 ultralytics-8.4.153 ultralytics-platform-0.1.45 ultralytics-thop-2.1.6
+Cell 4 Out: /content/drive/MyDrive/PTM/trash_on_road_training
+Cell 5 Out: Downloading Dataset Version Zip in /content/raw_datasets/huge_roadside_trash to yolov8:: 100%|ΓûêΓûêΓûêΓûêΓûêΓûêΓûêΓûêΓûêΓûê| 110311/110311 [00:02<00:00, 46238.12it/s]
+Cell 5 Out: Extracting Dataset Version Zip to /content/raw_datasets/huge_roadside_trash in yolov8:: 100%|ΓûêΓûêΓûêΓûêΓûêΓûêΓûêΓûêΓûêΓûê| 3960/3960 [00:00<00:00, 4403.01it/s]
+Cell 5 Out: Dataset location: /content/raw_datasets/huge_roadside_trash
+Cell 6 Out: huge_roadside_trash/
+Cell 7 Out: - /content/raw_datasets/huge_roadside_trash/data.yaml
+Cell 7 Out: /content/raw_datasets/huge_roadside_trash/data.yaml
+Cell 8 Out: - Broken trash can
+Cell 8 Out: - Healthy trash can
+Cell 8 Out: ['Broken trash can', 'Close_empty', 'Close_full', 'Healthy trash can', 'Open_empty', 'Open_full', 'Trash flow', 'closed', 'empty', 'full']
+Cell 9 Out: TRAIN_DIR: /content/raw_datasets/huge_roadside_trash/train/images | exists: True
+Cell 9 Out: VAL_DIR:   /content/raw_datasets/huge_roadside_trash/valid/images | exists: True
+Cell 9 Out: TEST_DIR:  /content/raw_datasets/huge_roadside_trash/test/images | exists: True
+Cell 11 Out: Label directory: /content/raw_datasets/huge_roadside_trash/train/labels
+Cell 12 Out: Sample label file: /content/raw_datasets/huge_roadside_trash/train/labels/-24-11-2021-235049_jpg.rf.80897572018e0c21a8036da29caef38a.txt
+Cell 14 Out: 0  Broken trash can     KEEP -> broken_bin (0)
+Cell 14 Out: 2  Close_full           KEEP -> overflowing_bin (1)
+Cell 14 Out: 3  Healthy trash can    drop
+Cell 14 Out: 5  Open_full            KEEP -> overflowing_bin (1)
+Cell 14 Out: 6  Trash flow           KEEP -> trash_on_road (2)
+Cell 14 Out: 9  full                 KEEP -> overflowing_bin (1)
+Cell 14 Out: New classes: ['broken_bin', 'overflowing_bin', 'trash_on_road']
+Cell 15 Out: train: 677 positive, 81 background (from 363 clean-bin + 145 other candidates), 0 unlabelled skipped
+Cell 15 Out: overflowing_bin: 601 boxes
+Cell 15 Out: broken_bin: 160 boxes
+Cell 15 Out: trash_on_road: 337 boxes
+Cell 15 Out: valid: 124 positive, 15 background (from 85 clean-bin + 44 other candidates), 0 unlabelled skipped
+Cell 15 Out: overflowing_bin: 82 boxes
+Cell 15 Out: broken_bin: 21 boxes
+Cell 15 Out: trash_on_road: 94 boxes
+Cell 15 Out: test: 346 positive, 42 background (from 167 clean-bin + 23 other candidates), 0 unlabelled skipped
+Cell 15 Out: trash_on_road: 189 boxes
+Cell 15 Out: overflowing_bin: 290 boxes
+Cell 15 Out: broken_bin: 170 boxes
+Cell 15 Out: broken_bin: 351
+Cell 15 Out: overflowing_bin: 973
+Cell 15 Out: trash_on_road: 620
+Cell 17 Out: broken_bin: 155 boxes
+Cell 17 Out: overflowing_bin: 557 boxes
+Cell 17 Out: trash_on_road: 355 boxes
+Cell 17 Out: broken_bin: 26 boxes
+Cell 17 Out: overflowing_bin: 126 boxes
+Cell 17 Out: trash_on_road: 76 boxes
+Cell 17 Out: broken_bin: 170 boxes
+Cell 17 Out: overflowing_bin: 290 boxes
+Cell 17 Out: trash_on_road: 189 boxes
+Cell 19 Out: path: /content/datasets/trash_filtered
+Cell 19 Out: 0: broken_bin
+Cell 19 Out: 1: overflowing_bin
+Cell 19 Out: 2: trash_on_road
+Cell 21 Code: model = YOLO(MODEL_WEIGHTS)
+Cell 21 Code: results = model.train(
+Cell 21 Code: data=local_yaml_path,
+Cell 21 Code: epochs=100,
+Cell 21 Code: imgsz=640,
+Cell 21 Code: batch=16,
+Cell 21 Out: [34m[1mengine/trainer: [0magnostic_nms=False, amp=True, angle=1.0, augment=False, auto_augment=randaugment, batch=16, bgr=0.0, box=7.5, cache=False, cfg=None, channels_last=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, cls_remap=True, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=/content/trash_on_road.yaml, degrees=0.0, deterministic=True, device=0, dfl=1.5, dgrad=0.5, dis=6.0, distill_model=None, dlam=1.0, dlog=1.0, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=100, erasing=0.4, exist_ok=True, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, iou=0.7, keras=False, kobj=1.0, line_width=None, lr0=0.01, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.0, mode=train, model=yolo26s.pt, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=trash_overflow_v1_100_2, nbs=64, nms=None, opset=None, optimize=False, optimizer=auto, overlap_mask=True, patience=100, perspective=0.0, plots=True, pose=12.0, pretrained=True, profile=False, project=/content/drive/MyDrive/PTM/trash_on_road_training, quantize=None, rect=False, resume=False, retina_masks=False, rle=1.0, save=True, save_conf=False, save_crop=False, save_dir=/content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/trash_on_road_training/trash_overflow_v1_100_2, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, time=None, tracker=tracktrack.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=2, workspace=None
+Cell 21 Out: [K[34m[1mtrain: [0mScanning /content/datasets/trash_filtered/train/labels.cache... 736 images, 78 backgrounds, 0 corrupt: 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 736/736 237.5Mit/s 0.0s
+Cell 21 Out: [K[34m[1mval: [0mScanning /content/datasets/trash_filtered/valid/labels.cache... 161 images, 18 backgrounds, 0 corrupt: 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 161/161 17.8Mit/s 0.0s
+Cell 21 Out: [34m[1moptimizer:[0m 'optimizer=auto' found, ignoring 'lr0=0.01' and 'momentum=0.937' and determining best 'optimizer', 'lr0' and 'momentum' automatically...
+Cell 21 Out: Plotting labels to /content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/trash_on_road_training/trash_overflow_v1_100_2/labels.jpg...
+Cell 21 Out: Logging results to [1m/content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/trash_on_road_training/trash_overflow_v1_100_2[0m
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 1.1it/s 5.4s
+Cell 21 Out: all        161        228      0.414      0.328      0.282       0.13
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.7it/s 1.6s
+Cell 21 Out: all        161        228      0.102       0.18     0.0487     0.0173
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.8it/s 1.6s
+Cell 21 Out: all        161        228        0.2      0.496      0.221     0.0766
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.8it/s 2.1s
+Cell 21 Out: all        161        228      0.278      0.424      0.217      0.064
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.8it/s 1.6s
+Cell 21 Out: all        161        228      0.236      0.432      0.199     0.0875
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.7it/s 1.6s
+Cell 21 Out: all        161        228      0.408      0.551      0.415      0.173
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.7it/s 2.2s
+Cell 21 Out: all        161        228      0.425      0.414      0.338      0.171
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.7it/s 1.6s
+Cell 21 Out: all        161        228      0.587      0.529      0.492      0.232
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.8it/s 2.2s
+Cell 21 Out: all        161        228      0.476      0.506      0.475      0.223
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.5it/s 1.7s
+Cell 21 Out: all        161        228      0.648      0.531      0.557      0.288
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.6it/s 2.3s
+Cell 21 Out: all        161        228      0.507      0.376      0.397      0.185
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.8it/s 1.6s
+Cell 21 Out: all        161        228      0.639      0.458      0.508      0.265
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.8it/s 1.6s
+Cell 21 Out: all        161        228      0.578      0.547      0.557      0.303
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.7it/s 2.2s
+Cell 21 Out: all        161        228      0.654       0.62      0.596       0.31
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.6it/s 1.7s
+Cell 21 Out: all        161        228      0.676      0.632       0.63      0.338
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.3it/s 1.8s
+Cell 21 Out: all        161        228      0.662       0.59      0.611       0.34
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.2it/s 1.9s
+Cell 21 Out: all        161        228      0.629      0.611      0.595      0.353
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.1it/s 2.8s
+Cell 21 Out: all        161        228       0.65      0.597       0.63       0.34
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.8s
+Cell 21 Out: all        161        228      0.347      0.571      0.384       0.21
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.9it/s 2.1s
+Cell 21 Out: all        161        228      0.716      0.574       0.62      0.356
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.0it/s 2.0s
+Cell 21 Out: all        161        228      0.651      0.598       0.64      0.391
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.8it/s 2.2s
+Cell 21 Out: all        161        228      0.654      0.636      0.674      0.419
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.1it/s 1.9s
+Cell 21 Out: all        161        228      0.637      0.589      0.608      0.363
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.6it/s 1.6s
+Cell 21 Out: all        161        228      0.592      0.651      0.631      0.383
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.6it/s 1.7s
+Cell 21 Out: all        161        228      0.684      0.595      0.648      0.394
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.8it/s 2.2s
+Cell 21 Out: all        161        228      0.715      0.668      0.709      0.411
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.3it/s 1.8s
+Cell 21 Out: all        161        228      0.741      0.611      0.702      0.443
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.9it/s 2.1s
+Cell 21 Out: all        161        228      0.729      0.644       0.69      0.425
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.8s
+Cell 21 Out: all        161        228      0.644      0.601      0.642      0.393
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.6it/s 2.3s
+Cell 21 Out: all        161        228       0.77      0.622      0.686      0.453
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.1it/s 1.9s
+Cell 21 Out: all        161        228      0.789       0.61      0.713       0.45
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.5it/s 1.7s
+Cell 21 Out: all        161        228      0.669      0.622      0.662      0.382
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.6it/s 1.7s
+Cell 21 Out: all        161        228      0.736      0.652      0.697      0.458
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.1it/s 1.9s
+Cell 21 Out: all        161        228      0.612       0.62        0.6       0.37
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.6it/s 1.7s
+Cell 21 Out: all        161        228      0.784      0.645      0.708      0.453
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.8it/s 2.1s
+Cell 21 Out: all        161        228      0.768      0.574      0.692      0.417
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.5it/s 1.7s
+Cell 21 Out: all        161        228      0.818      0.594      0.723      0.464
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.1it/s 1.9s
+Cell 21 Out: all        161        228      0.673      0.646      0.712       0.46
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.7it/s 1.6s
+Cell 21 Out: all        161        228      0.741      0.607      0.708      0.458
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.6it/s 1.6s
+Cell 21 Out: all        161        228      0.742      0.654      0.716      0.422
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.0it/s 2.0s
+Cell 21 Out: all        161        228      0.786      0.638      0.715      0.447
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.7it/s 1.6s
+Cell 21 Out: all        161        228      0.656      0.607      0.665      0.413
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.7it/s 1.6s
+Cell 21 Out: all        161        228      0.768      0.607      0.695       0.47
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.3it/s 2.6s
+Cell 21 Out: all        161        228      0.685      0.665      0.712      0.469
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.7s
+Cell 21 Out: all        161        228      0.709      0.688       0.71      0.478
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.8it/s 2.1s
+Cell 21 Out: all        161        228      0.775      0.644      0.736       0.47
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.8s
+Cell 21 Out: all        161        228      0.745      0.591      0.705      0.457
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.2it/s 2.7s
+Cell 21 Out: all        161        228      0.702      0.612      0.689      0.439
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.5it/s 1.7s
+Cell 21 Out: all        161        228      0.739      0.665      0.732      0.482
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.5it/s 2.4s
+Cell 21 Out: all        161        228      0.796      0.616      0.721      0.468
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.5it/s 1.7s
+Cell 21 Out: all        161        228      0.766      0.612      0.709      0.469
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.4it/s 2.5s
+Cell 21 Out: all        161        228      0.769      0.701      0.741      0.499
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.9it/s 2.1s
+Cell 21 Out: all        161        228      0.814      0.529      0.681      0.455
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.8it/s 2.2s
+Cell 21 Out: all        161        228      0.778      0.613      0.708      0.468
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.2it/s 1.9s
+Cell 21 Out: all        161        228      0.758      0.681      0.735      0.506
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.1it/s 2.8s
+Cell 21 Out: all        161        228      0.779      0.676      0.764      0.523
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.8it/s 2.1s
+Cell 21 Out: all        161        228      0.782      0.667      0.737      0.485
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.1it/s 1.9s
+Cell 21 Out: all        161        228      0.662      0.628      0.677      0.456
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.5it/s 2.4s
+Cell 21 Out: all        161        228      0.765      0.614      0.711      0.501
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.8s
+Cell 21 Out: all        161        228      0.805      0.671      0.727      0.509
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.3it/s 1.8s
+Cell 21 Out: all        161        228      0.782      0.685      0.705      0.493
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.6it/s 2.3s
+Cell 21 Out: all        161        228      0.708      0.644      0.698      0.482
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.3it/s 1.8s
+Cell 21 Out: all        161        228      0.763      0.693      0.738      0.514
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.3it/s 2.7s
+Cell 21 Out: all        161        228      0.769      0.671      0.721      0.493
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.8s
+Cell 21 Out: all        161        228      0.729      0.684      0.752      0.521
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.5it/s 2.4s
+Cell 21 Out: all        161        228      0.796      0.629      0.723      0.501
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.2it/s 1.9s
+Cell 21 Out: all        161        228      0.806      0.666      0.763       0.52
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.5it/s 2.4s
+Cell 21 Out: all        161        228      0.754      0.686      0.742      0.539
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.1it/s 2.0s
+Cell 21 Out: all        161        228      0.842      0.645      0.748       0.52
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.9it/s 2.1s
+Cell 21 Out: all        161        228      0.829      0.614      0.736      0.504
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.5it/s 1.7s
+Cell 21 Out: all        161        228      0.769      0.646      0.728      0.522
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.5it/s 2.4s
+Cell 21 Out: all        161        228      0.838      0.591      0.732       0.52
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.5it/s 1.7s
+Cell 21 Out: all        161        228      0.798      0.696      0.758      0.526
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.4it/s 2.5s
+Cell 21 Out: all        161        228      0.786      0.659      0.724      0.514
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.7s
+Cell 21 Out: all        161        228      0.687      0.699      0.726      0.515
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.7it/s 2.2s
+Cell 21 Out: all        161        228      0.795      0.661      0.739      0.506
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.3it/s 1.8s
+Cell 21 Out: all        161        228      0.776      0.665      0.728      0.511
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.1it/s 2.0s
+Cell 21 Out: all        161        228       0.78      0.654      0.741      0.535
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.6it/s 1.7s
+Cell 21 Out: all        161        228      0.789      0.662       0.72      0.529
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.8s
+Cell 21 Out: all        161        228      0.791      0.666      0.722      0.533
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.9it/s 2.0s
+Cell 21 Out: all        161        228      0.789      0.643      0.725      0.531
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.8s
+Cell 21 Out: all        161        228      0.785      0.693      0.729      0.506
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.7it/s 2.3s
+Cell 21 Out: all        161        228      0.781      0.674      0.746      0.529
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.8s
+Cell 21 Out: all        161        228      0.762       0.69      0.715      0.529
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.6it/s 2.3s
+Cell 21 Out: all        161        228      0.737      0.681      0.714      0.528
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.5it/s 1.7s
+Cell 21 Out: all        161        228      0.736      0.679      0.707       0.52
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.2it/s 1.9s
+Cell 21 Out: all        161        228      0.752      0.699      0.705      0.521
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.7s
+Cell 21 Out: all        161        228       0.74      0.696      0.717      0.517
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.8s
+Cell 21 Out: all        161        228      0.737        0.7      0.724      0.532
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 2.8it/s 2.2s
+Cell 21 Out: all        161        228      0.772      0.717      0.742      0.538
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.7it/s 1.6s
+Cell 21 Out: all        161        228      0.758      0.688      0.729      0.514
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.0it/s 2.0s
+Cell 21 Out: all        161        228      0.771      0.667      0.716      0.503
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.8s
+Cell 21 Out: all        161        228       0.74      0.705      0.721      0.515
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.5it/s 1.7s
+Cell 21 Out: all        161        228      0.707      0.703      0.716      0.507
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.3it/s 1.8s
+Cell 21 Out: all        161        228      0.736      0.713      0.732      0.517
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.2it/s 1.9s
+Cell 21 Out: all        161        228      0.746      0.691      0.717      0.518
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.6it/s 1.7s
+Cell 21 Out: all        161        228      0.732      0.695       0.72      0.519
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.1it/s 2.0s
+Cell 21 Out: all        161        228      0.715      0.703      0.717      0.518
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.4it/s 1.7s
+Cell 21 Out: all        161        228      0.743      0.687      0.713      0.517
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 3.5it/s 1.7s
+Cell 21 Out: all        161        228      0.717      0.698      0.717      0.516
+Cell 21 Out: Optimizer stripped from /content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/trash_on_road_training/trash_overflow_v1_100_2/weights/last.pt, 20.3MB
+Cell 21 Out: Optimizer stripped from /content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/trash_on_road_training/trash_overflow_v1_100_2/weights/best.pt, 20.3MB
+Cell 21 Out: Validating /content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/trash_on_road_training/trash_overflow_v1_100_2/weights/best.pt...
+Cell 21 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6/6 1.7s/it 9.9s
+Cell 21 Out: all        161        228      0.755      0.687      0.742      0.539
+Cell 21 Out: broken_bin         24         26      0.706      0.769      0.761      0.624
+Cell 21 Out: overflowing_bin         74        126      0.719      0.608      0.694       0.49
+Cell 21 Out: trash_on_road         64         76       0.84      0.684      0.771      0.503
+Cell 21 Out: Speed: 0.3ms preprocess, 31.9ms inference, 0.0ms loss, 11.7ms postprocess per image
+Cell 21 Out: Results saved to [1m/content/drive/.shortcut-targets-by-id/1kcoGUzXDZxbtD-s0Z9CuVAH_lMbPNhv5/PTM/trash_on_road_training/trash_overflow_v1_100_2[0m
+Cell 22 Code: # model = YOLO(checkpoint)
+Cell 22 Code: # results = model.train(resume=True)
+Cell 23 Code: trained_model = YOLO(best_model_path)
+Cell 23 Code: data=local_yaml_path,
+Cell 23 Code: imgsz=640,
+Cell 23 Code: batch=16,
+Cell 23 Out: [K[34m[1mval: [0mScanning /content/datasets/trash_filtered/valid/labels.cache... 161 images, 18 backgrounds, 0 corrupt: 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 161/161 56.3Mit/s 0.0s
+Cell 23 Out: [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 11/11 1.6it/s 6.9s
+Cell 23 Out: all        161        228      0.753      0.686      0.743      0.539
+Cell 23 Out: broken_bin         24         26      0.706      0.769      0.761      0.623
+Cell 23 Out: overflowing_bin         74        126      0.713      0.603      0.697      0.491
+Cell 23 Out: trash_on_road         64         76      0.841      0.684      0.771      0.503
+Cell 23 Out: Speed: 7.2ms preprocess, 14.6ms inference, 0.0ms loss, 4.5ms postprocess per image
+Cell 23 Out: curves: ['Precision-Recall(B)', 'F1-Confidence(B)', 'Precision-Confidence(B)', 'Recall-Confidence(B)']
+Cell 23 Out: [          1,           1,           1, ...,           0,           0,           0]]), 'Recall', 'Precision'], [array([          0,    0.001001,    0.002002,    0.003003,    0.004004,    0.005005,    0.006006,    0.007007,    0.008008,    0.009009,     0.01001,    0.011011,    0.012012,    0.013013,    0.014014,    0.015015,    0.016016,    0.017017,    0.018018,    0.019019,     0.02002,    0.021021,    0.022022,    0.023023,
+Cell 23 Out: [    0.92105,     0.92105,     0.90789, ...,           0,           0,           0]]), 'Confidence', 'Recall']]
+Cell 23 Out: keys: ['metrics/precision(B)', 'metrics/recall(B)', 'metrics/mAP50(B)', 'metrics/mAP50-95(B)']
+Cell 23 Out: names: {0: 'broken_bin', 1: 'overflowing_bin', 2: 'trash_on_road'}
+Cell 23 Out: results_dict: {'metrics/precision(B)': 0.753300444775593, 'metrics/recall(B)': 0.685538632907054, 'metrics/mAP50(B)': 0.7430069660453077, 'metrics/mAP50-95(B)': 0.5388832690472329, 'fitness': 0.5388832690472329}
+Cell 24 Out: Recall:    0.685538632907054
+Cell 24 Out: mAP50:     0.7430069660453077
+Cell 24 Out: mAP50-95:  0.5388832690472329
+Cell 24 Out: Per-class mAP50-95:
+Cell 24 Out: broken_bin: 0.6233
+Cell 24 Out: overflowing_bin: 0.4908
+Cell 24 Out: trash_on_road: 0.5026
+Cell 25 Out: image 1/21 /content/drive/MyDrive/PTM/images/trash/p1.jpg: 640x544 2 overflowing_bins, 4 trash_on_roads, 64.0ms
+Cell 25 Out: image 2/21 /content/drive/MyDrive/PTM/images/trash/p10.jpg: 448x640 1 overflowing_bin, 49.7ms
+Cell 25 Out: image 3/21 /content/drive/MyDrive/PTM/images/trash/p11.jpg: 416x640 1 trash_on_road, 50.1ms
+Cell 25 Out: image 4/21 /content/drive/MyDrive/PTM/images/trash/p12.jpg: 384x640 2 trash_on_roads, 51.9ms
+Cell 25 Out: image 5/21 /content/drive/MyDrive/PTM/images/trash/p13.jpg: 640x640 1 trash_on_road, 16.8ms
+Cell 25 Out: image 6/21 /content/drive/MyDrive/PTM/images/trash/p14.jpg: 448x640 1 trash_on_road, 13.0ms
+Cell 25 Out: image 7/21 /content/drive/MyDrive/PTM/images/trash/p15.jpg: 384x640 1 trash_on_road, 11.7ms
+Cell 25 Out: image 8/21 /content/drive/MyDrive/PTM/images/trash/p16.jpg: 480x640 (no detections), 50.0ms
+Cell 25 Out: image 9/21 /content/drive/MyDrive/PTM/images/trash/p17.jpg: 640x448 1 overflowing_bin, 49.4ms
+Cell 25 Out: image 10/21 /content/drive/MyDrive/PTM/images/trash/p18.jpg: 640x352 1 broken_bin, 51.7ms
+Cell 25 Out: image 11/21 /content/drive/MyDrive/PTM/images/trash/p19.jpg: 640x640 1 broken_bin, 17.0ms
+Cell 25 Out: image 12/21 /content/drive/MyDrive/PTM/images/trash/p2.jpg: 640x640 2 overflowing_bins, 16.1ms
+Cell 25 Out: image 13/21 /content/drive/MyDrive/PTM/images/trash/p20.jpg: 640x448 1 broken_bin, 13.1ms
+Cell 25 Out: image 14/21 /content/drive/MyDrive/PTM/images/trash/p21.jpg: 512x640 1 broken_bin, 54.1ms
+Cell 25 Out: image 15/21 /content/drive/MyDrive/PTM/images/trash/p3.jpg: 384x640 4 overflowing_bins, 11.8ms
+Cell 25 Out: image 16/21 /content/drive/MyDrive/PTM/images/trash/p4.jpg: 512x640 1 overflowing_bin, 2 trash_on_roads, 13.4ms
+Cell 25 Out: image 17/21 /content/drive/MyDrive/PTM/images/trash/p5.jpg: 640x384 1 overflowing_bin, 2 trash_on_roads, 51.4ms
+Cell 25 Out: image 18/21 /content/drive/MyDrive/PTM/images/trash/p6.jpg: 448x640 3 overflowing_bins, 1 trash_on_road, 12.2ms
+Cell 25 Out: image 19/21 /content/drive/MyDrive/PTM/images/trash/p7.jpg: 640x480 3 overflowing_bins, 2 trash_on_roads, 83.6ms
+Cell 25 Out: image 20/21 /content/drive/MyDrive/PTM/images/trash/p8.jpg: 480x640 1 trash_on_road, 18.6ms
+Cell 25 Out: image 21/21 /content/drive/MyDrive/PTM/images/trash/p9.jpg: 384x640 1 trash_on_road, 18.5ms
+Cell 25 Out: Speed: 1.9ms preprocess, 34.2ms inference, 1.4ms postprocess per image at shape (1, 3, 384, 640)
+------------------------------
+Model weights: POTHOLE PT ai-service/models/pothole/best.pt
+Error loading pt: Weights only load failed. This file can still be loaded, to do so you have two options, [1mdo those steps only if you trust the source of the checkpoint[0m. 
+	(1) In PyTorch 2.6, we changed the default value of the `weights_only` argument in `torch.load` from `False` to `True`. Re-running `torch.load` with `weights_only` set to `False` will likely succeed, but it can result in arbitrary code execution. Do it only if you got the file from a trusted source.
+	(2) Alternatively, to load with `weights_only=True` please check the recommended steps in the following error message.
+	WeightsUnpickler error: Unsupported global: GLOBAL ultralytics.nn.tasks.SegmentationModel was not an allowed global by default. Please use `torch.serialization.add_safe_globals([ultralytics.nn.tasks.SegmentationModel])` or the `torch.serialization.safe_globals([ultralytics.nn.tasks.SegmentationModel])` context manager to allowlist this global if you trust this class/function.
+
+Check the documentation of torch.load to learn more about types accepted by default with weights_only https://pytorch.org/docs/stable/generated/torch.load.html.
+------------------------------
+Model weights: ROAD CRACK PT ai-service/models/road-crack/best.pt
+Error loading pt: Weights only load failed. This file can still be loaded, to do so you have two options, [1mdo those steps only if you trust the source of the checkpoint[0m. 
+	(1) In PyTorch 2.6, we changed the default value of the `weights_only` argument in `torch.load` from `False` to `True`. Re-running `torch.load` with `weights_only` set to `False` will likely succeed, but it can result in arbitrary code execution. Do it only if you got the file from a trusted source.
+	(2) Alternatively, to load with `weights_only=True` please check the recommended steps in the following error message.
+	WeightsUnpickler error: Unsupported global: GLOBAL ultralytics.nn.tasks.DetectionModel was not an allowed global by default. Please use `torch.serialization.add_safe_globals([ultralytics.nn.tasks.DetectionModel])` or the `torch.serialization.safe_globals([ultralytics.nn.tasks.DetectionModel])` context manager to allowlist this global if you trust this class/function.
+
+Check the documentation of torch.load to learn more about types accepted by default with weights_only https://pytorch.org/docs/stable/generated/torch.load.html.
+------------------------------
+Model weights: TRASH PT ai-service/models/trash/best.pt
+Error loading pt: Weights only load failed. This file can still be loaded, to do so you have two options, [1mdo those steps only if you trust the source of the checkpoint[0m. 
+	(1) In PyTorch 2.6, we changed the default value of the `weights_only` argument in `torch.load` from `False` to `True`. Re-running `torch.load` with `weights_only` set to `False` will likely succeed, but it can result in arbitrary code execution. Do it only if you got the file from a trusted source.
+	(2) Alternatively, to load with `weights_only=True` please check the recommended steps in the following error message.
+	WeightsUnpickler error: Unsupported global: GLOBAL ultralytics.nn.tasks.DetectionModel was not an allowed global by default. Please use `torch.serialization.add_safe_globals([ultralytics.nn.tasks.DetectionModel])` or the `torch.serialization.safe_globals([ultralytics.nn.tasks.DetectionModel])` context manager to allowlist this global if you trust this class/function.
+
+Check the documentation of torch.load to learn more about types accepted by default with weights_only https://pytorch.org/docs/stable/generated/torch.load.html.

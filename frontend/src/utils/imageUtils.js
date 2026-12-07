@@ -22,6 +22,7 @@ export function formatIssueType(issueType) {
   if (!value) return 'Unknown issue'
 
   const normalized = value.toLowerCase()
+  if (normalized.replace(/[_\s-]/g, '') === 'd20') return 'road_crack'
   if (normalized === 'road_crack') return 'Road crack'
   if (normalized === 'pothole') return 'Pothole'
   if (normalized === 'waterlogging') return 'Waterlogging'

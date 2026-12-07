@@ -1,4 +1,4 @@
-documentclass[conference]{IEEEtran}
+\documentclass[conference]{IEEEtran}
 \pagestyle{empty}
 
 \usepackage{cite}
@@ -12,17 +12,7 @@ documentclass[conference]{IEEEtran}
 \usepackage{array}
 \usepackage{booktabs}
 \usepackage{url}
-
-% ---- Placeholder figure box ----
-% Usage: \screenshotbox{height}{label text}
-\newcommand{\screenshotbox}[2]{%
-  \fbox{\parbox[c][#1][c]{0.95\columnwidth}{\centering
-    \vspace{0.5em}
-    \textbf{[ PASTE SCREENSHOT HERE ]}\\[0.4em]
-    \small #2
-    \vspace{0.5em}
-  }}%
-}
+\usepackage{microtype}
 
 \begin{document}
 
@@ -55,217 +45,288 @@ documentclass[conference]{IEEEtran}
 \textit{\small Dept. of Computer Science \& Eng.,}\\
 \textit{\small Vel Tech Rangarajan Dr. Sagunthala}\\
 \textit{\small R\&D Institute of Sci. \& Tech.,}\\
-{\small Chennai, India}
+{\small Chennai, India}\\
+{\footnotesize msarunkumar@veltech.edu.in}
 \end{minipage}
 }
 
 \maketitle
 
 \begin{abstract}
-Municipal road and sanitation monitoring in developing cities remains largely reactive. Citizen grievance portals often accumulate unverified, duplicate complaints for identical physical defects, leaving public works departments with unranked backlogs and little actionable visual context. We present the Smart Infrastructure Intelligence System (SIIS), an end-to-end client-to-server architecture designed to convert unstructured civic reports into deduplicated, prioritized repair work orders. The vision subsystem decouples hazard analysis into three specialized YOLO models rather than a single compromised network: a YOLO26n-seg instance segmentation model for surface depressions (0.874 $\text{mAP}_{50}$ on potholes), an expanded-resolution ($768\times 768$) YOLO26s model for asphalt fractures (0.907 $\text{mAP}_{50}$), and a multi-class YOLO26s detector targeting municipal waste infrastructure defects (0.742 $\text{mAP}_{50}$ across broken containers, overflowing waste, and scattered street litter). To curb ticket inflation, reports within a 50-meter radius sharing defect classification and bounding-box geometry merge automatically into unified geospatial issue records while retaining photos as supporting evidence. A rule-based scoring module decouples surface area severity from recurrence-based dispatch priority, giving maintenance crews an auditable basis for crew scheduling. Deployed across a native Android client and an asynchronous FastAPI backend, the system demonstrates an average inference latency under 32~ms per network on a standard workstation GPU, offering municipalities a practical path from passive grievance logs to structured dispatch.
+Municipal road network maintenance and public sanitation management in rapidly urbanizing regions suffer from fragmented monitoring workflows and administrative ticket inflation. Typical citizen complaint portals lack automated visual screening, resulting in redundant submissions for identical defects, unverified claims, and unranked work order queues that overwhelm engineering departments. We present the Smart Infrastructure Intelligence System (SIIS), an end-to-end civic inspection framework that couples mobile citizen reporting with automated visual triage and geospatial deduplication. Rather than relying on a single general object detector across divergent visual scales, SIIS deploys three specialized neural networks: a YOLO26n-seg instance segmentation model for surface depressions (achieving 0.874 $\text{mAP}_{50}$ on the primary pothole class), a lightweight YOLOv8n detector for asphalt fractures (0.812 $\text{mAP}_{50}$ on structural cracks), and a multi-class YOLO26s detector targeting solid waste infrastructure distress (0.742 $\text{mAP}_{50}$ across broken bins, overflowing containers, and scattered roadside litter). To curb duplicate work orders without discarding corroborating citizen evidence, an asynchronous spatial grouping service clusters proximate reports within a 50-meter Haversine threshold using flat-earth bounding-box database filtering and bounding-box aspect-ratio tolerances. An auditable, rule-based scoring engine computes an individual defect severity score bounded within $[0, 75]$, an aggregated frame severity score spanning $[0, 95]$ via multi-defect maximum pooling, and an unnormalized operational dispatch priority score spanning $[10, 105]$ that scales with citizen report recurrence. Hardware benchmarks on an NVIDIA Tesla T4 demonstrate per-image execution times of 32.3~ms for pothole segmentation and 43.9~ms for municipal sanitation detection, establishing a computationally feasible path for automated municipal asset triage.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Pavement distress, urban sensing, municipal solid waste, YOLOv8, spatial clustering, Haversine metric, smart governance.
+Pavement distress, urban sensing, municipal solid waste, YOLOv8, YOLO26, spatial deduplication, Haversine metric, smart cities.
 \end{IEEEkeywords}
 
 \section{Introduction}
-Asphalt degradation and roadside waste accumulation represent persistent public safety hazards in expanding metropolitan corridors. Surface potholes damage vehicle suspensions, cause sudden swerving maneuvers, and create severe collision risks for two-wheelers. Concurrently, uncollected street garbage blocks stormwater culverts, producing localized waterlogging that accelerates sub-base pavement erosion. Municipal corporations traditionally inspect road networks using dedicated survey vehicles or by manually cataloging complaints filed through civic hotlines. Both methods have known shortcomings. Manual road audits happen infrequently due to fleet and staffing constraints. Grievance portals, meanwhile, lack automated screening; when a visible hazard forms on an arterial road, dozens of citizens submit photos of the identical defect, drowning municipal operators in administrative redundancy \cite{r01, r02}.
+Surface pavement degradation and municipal solid waste accumulation pose significant public health, safety, and economic challenges. Unrepaired potholes damage vehicles and increase collision risk, while unmanaged street garbage obstructs drainage and accelerates pavement erosion.
 
-Automated image classification can help triage incoming photos. Recent work has demonstrated that deep convolutional neural networks, particularly single-stage object detectors in the YOLO family, can detect pavement cracks and surface deformities from mobile phone photography \cite{r03, r04, r05}. Yet translating raw object detection into a reliable municipal system presents several practical engineering difficulties that benchmark papers rarely address.
 
-Pavement anomalies vary drastically in geometry. Potholes are volumetric surface depressions where bounding boxes fail to convey depth or repair volume. Pavement cracks are thin, branched lines that fade when images are downsampled to standard network inputs. Waste containers and roadside trash piles are three-dimensional objects subject to partial occlusion from passing vehicles. Attempting to detect all three hazard categories with a single compact network leads to poor feature representations, particularly for fine linear cracks.
-
-A related operational problem is report duplication. In high-density corridors, multiple users inevitably document the same physical defect. An effective reporting pipeline must recognize that three photos taken fifty feet apart on the same afternoon depict one shared problem. The system should merge these entries into a single municipal tracking record without discarding the individual photos, which provide useful verification from different camera angles.
-
-Finally, public works dispatchers need transparent decision rules. Machine learning models that output an opaque urgency score are difficult for field engineers to verify. If a maintenance crew is told to prioritize one pothole over another, the scoring rationale must be inspectable in terms of physical surface area, confidence, and citizen recurrence. Furthermore, the reporting client must prevent users from uploading stale images from their device photo galleries, requiring real-time camera capture tied to validated GPS coordinates.
-
-To address these operational needs, we developed the Smart Infrastructure Intelligence System (SIIS). The platform integrates a native Android mobile client, an Express API gateway, an asynchronous FastAPI computer vision microservice, and a Supabase PostgreSQL backend. Rather than routing all images through one general detector, SIIS splits visual analysis into three dedicated YOLO networks optimized for specific defect scales. A spatial grouping engine clusters nearby detections using the Haversine metric and bounding-box aspect ratio tolerances. The system then calculates separate severity and operational priority scores, giving municipal engineers a structured, ranked dashboard of active urban hazards.
+Historically, municipal corporations have monitored surface distress through periodic surveys conducted by specialized sensor-equipped inspection vans or by fielding manual citizen complaints logged through municipal call centers. Both approaches exhibit substantial operational limitations \cite{r01, r02}. Dedicated road-survey fleets incur high capital and fuel costs, preventing frequent coverage of peripheral suburban arterial roads. Conversely, crowdsourced civic grievance portals depend on passive manual dispatching; whenever an infrastructure defect emerges on a busy transit artery, dozens of commuters log independent complaints depicting the identical physical failure. Without automated verification, engineering desks accumulate vast unprioritized backlogs characterized by duplicate tickets, imprecise smartphone GPS tags, and subjective complaint descriptions.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{fig1_arch.png}
-\caption{End-to-end data ingestion and processing pipeline in SIIS.}
+\includegraphics[width=0.95\columnwidth]{fig1_arch.png}
+\caption{End-to-end data ingestion and multi-model processing pipeline of the Smart Infrastructure Intelligence System (SIIS).}
 \label{fig:arch}
 \end{figure}
+
+Automated machine vision models have demonstrated notable success in localizing pavement anomalies from mobile imagery \cite{r03, r04, r05}. However, translating raw computer vision inferences into an operational municipal workflow introduces critical engineering challenges that standard detection benchmarks overlook:
+\begin{enumerate}
+    \item \textit{Scale and Feature Disparity Across Defect Classes}: Potholes are volumetric concave cavities requiring boundary delineation; road cracks are narrow, high-frequency linear discontinuities that vanish under heavy spatial downsampling; and municipal waste receptacles are three-dimensional volumetric objects subject to perspective occlusions. Forcing a single compact neural network to detect all three classes leads to compromised feature representations.
+    \item \textit{Ticket Duplication and Spatial Convergence}: High-density urban corridors generate dense clusters of complaints for single prominent defects. A municipal system must recognize geographic and morphological proximity, merging duplicate reports into unified issue records while preserving citizen photographs as multi-angle verification evidence.
+    \item \textit{Transparent, Verifiable Triage Rules}: Field supervisors require inspectable justification when assigning repair contracts. Black-box regression scores fail to provide verifiable accountability. Scoring systems must explicitly decouple physical surface severity from administrative dispatch urgency driven by citizen complaint recurrence.
+\end{enumerate}
+
+To resolve these challenges, we design and implement the Smart Infrastructure Intelligence System (SIIS), illustrated in Fig.~\ref{fig:arch}. SIIS integrates a native mobile client with an Express application gateway, a multi-model FastAPI computer vision service, and a PostgreSQL database. Visual inference is decoupled across three dedicated YOLO models tailored to specific defect scales. Reports undergo spatial deduplication through a two-stage filter combining bounding-degree database pre-filtering with spherical Haversine distance and geometric aspect-ratio tolerances. A transparent arithmetic engine then computes physical severity and dispatch priority scores, populating an interactive administrative dashboard for public works engineers.
 
 \section{Related Work}
 
 \subsection{Visual Inspection of Pavement Distress}
-Early automated pavement distress systems relied on classical image processing techniques such as Canny edge filters, Sobel gradients, and gray-level thresholding to map pavement fractures \cite{r06}. While effective on uniform, dry concrete slabs, these methods frequently failed on typical urban roadways where oil stains, tire marks, and dappled foliage shadows trigger false edges.
+Automated pavement distress assessment originated with classical computer vision techniques, including Sobel edge filtering, Canny operators, and morphological thresholding \cite{r06}. While functional on uniform, dry concrete slabs, classical operators perform poorly on weathered asphalt roads where tire marks, oil slicks, and tree shadows introduce false-positive edge transitions.
 
-The release of public benchmarks like the Road Damage Dataset (RDD) shifted research toward deep convolutional networks \cite{r07}. Two-stage architectures such as Faster R-CNN demonstrated strong localization precision on asphalt cracks \cite{r08}, but their two-step region proposal step increased computational latency. Single-stage detectors, notably SSD and successive YOLO releases, established a more practical balance between inference speed and detection accuracy for edge and dashboard cameras \cite{r09, r10, r11}. Most existing implementations, however, restrict their scope to bounding-box localization. They rarely produce instance segmentation masks for pothole area estimation, nor do they track municipal solid waste alongside structural asphalt failures.
+The introduction of standardized benchmarks such as the Road Damage Dataset (RDD) accelerated the adoption of deep convolutional neural networks \cite{r07}. Subsequent studies deployed convolutional networks for automated concrete crack detection \cite{r19} and adaptive thresholding for asphalt fracture delineation \cite{r21}. Dashboard camera configurations were demonstrated by Nienaber \textit{et al.} for low-cost pothole detection \cite{r20}, while Maeda \textit{et al.} evaluated smartphone-based road damage classification across municipal street networks \cite{r22}. Pixel-level crack segmentation on three-dimensional asphalt surfaces was further established by Zhang \textit{et al.} \cite{r23}. In parallel, two-stage architectures such as Faster R-CNN achieved high localization accuracy on structural fractures \cite{r08}, but their two-step region proposal network introduced computational latency unsuited for real-time edge processing. Single-stage object detectors, including Single Shot MultiBox Detector (SSD) \cite{r09} and successive iterations of You Only Look Once (YOLO) \cite{r10, r11}, established superior accuracy-latency trade-offs for edge and mobile video streams. However, most existing pavement distress studies restrict their scope to rectangular bounding-box localization, failing to delineate irregular pothole contours or to correlate pavement damage with adjacent solid waste hazards.
 
 \subsection{Computer Vision in Urban Sanitation}
-Automating urban sanitation monitoring has traditionally involved ultrasonic fill-level sensors mounted inside bin lids \cite{r12}. In practice, physical sensors inside municipal dumpsters suffer from battery drainage, mechanical damage during truck tipping, and lens contamination from organic waste. Visual monitoring from mobile cameras provides a more flexible alternative. Bircano\u{g}lu \textit{et al.} demonstrated deep learning classifiers for separating recyclable trash categories \cite{r13}, while later projects used object detectors to identify roadside refuse heaps and overflowing dumpsters \cite{r14, r15}. Integrating sanitation monitoring into a road inspection tool makes operational sense: street sweepers and road maintenance crews operate out of shared municipal depots, and commuters encounter both hazard types simultaneously.
+Municipal solid waste monitoring historically relied on ultrasonic lid sensors and RFID tags affixed to communal dumpsters \cite{r12}. In practice, physical sensors in municipal waste bins suffer from battery depletion, physical shock during truck compaction, and optical lens contamination from organic refuse. Visual monitoring from mobile cameras offers an adaptable, non-contact alternative. Bircano\u{g}lu \textit{et al.} demonstrated deep convolutional classifiers for sorting recyclable materials \cite{r13}, while subsequent projects deployed object detection networks to detect overflowing communal dumpsters and uncontained street refuse \cite{r14, r15}. Integrating solid waste monitoring alongside pavement distress inspection provides direct administrative synergy: road repair crews and sanitation sweepers operate out of shared municipal ward depots, and street refuse frequently clogs drainage channels, causing localized waterlogging that accelerates structural asphalt erosion.
 
-\subsection{Civic Crowdsourcing Systems}
-Participatory sensing tools such as FixMyStreet have long allowed citizens to report localized infrastructure failures \cite{r16}. In practical deployments, however, municipal operators spend considerable time manually screening submissions for relevance, eliminating duplicates, and determining which reports require urgent intervention \cite{r17, r18}. SIIS automates these verification, deduplication, and triage stages directly within the ingest pipeline, allowing public works personnel to interact with organized, prioritized defect groups rather than raw, unvetted photo streams.
-
-\section{Methodology and Architecture}
-
-\subsection{Multi-Model Vision Pipeline}
-To avoid the feature degradation that occurs when one small network handles conflicting visual scales, SIIS runs three specialized models in an asynchronous FastAPI service.
+\subsection{Civic Sensing and Grievance Management}
+Participatory sensing paradigms established by Burke \textit{et al.} \cite{r24} demonstrated that mobile citizen devices could serve as distributed urban sensor nodes. Lane \textit{et al.} provided a comprehensive taxonomy of mobile phone sensing, highlighting the trade-offs between opportunistic background collection and active citizen reporting \cite{r25}. In civic governance, platforms such as FixMyStreet have empowered residents to document neighborhood infrastructure failures directly to municipal authorities \cite{r16}. Deploying crowdsourced monitoring at urban scale, however, reveals structural administrative bottlenecks \cite{r17, r18}. Public works departments face overwhelming volumes of redundant complaints, malicious or irrelevant photo uploads, and inaccurate consumer GPS logs. Without automated deduplication and deterministic prioritization, administrative backlogs grow rapidly, reducing municipal response times. SIIS addresses this bottleneck by automating intake validation, visual defect localization, spatial clustering, and auditable prioritization directly within the ingestion pipeline.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{fig2_detections.png}
-\caption{Visual detection outputs across the three model branches.}
+\caption{Visual inference outputs across specialized models: (a) pothole polygon boundary segmentation, (b) structural road crack localization, and (c) multi-class municipal sanitation and waste container classification.}
 \label{fig:detections}
 \end{figure}
 
-\subsubsection{Pothole Segmentation Model}
-Potholes exhibit irregular boundaries that simple rectangular bounding boxes capture poorly. We deploy \textbf{YOLO26n-seg}, an instance segmentation architecture with 136 layers, 2.69M parameters, and an inference cost of 9.1 GFLOPs. The model was trained on the Roboflow Pothole Segmentation v14 dataset, which annotates \textit{Pothole}, \textit{Manhole}, and \textit{Unmarked Bump} classes. By generating a polygon mask alongside bounding coordinates, the network enables direct calculation of damaged surface area for downstream severity scoring.
+\section{System Architecture and Implementation}
+SIIS is structured as a modular, four-tier client-server architecture engineered for horizontal scalability, deterministic data integrity, and low-latency inference.
 
-\subsubsection{Road Crack Model}
-Pavement fractures are composed of thin, interconnected lines that degrade when downsampled to standard $640\times 640$ pixels. We train a separate \textbf{YOLO26s} detector (120 layers, 9.47M parameters, 20.8 GFLOPs) at an expanded resolution of $768\times 768$ over a curated road crack dataset covering longitudinal, transverse, and alligator cracking. The higher pixel density preserves narrow fracture paths across varied pavement textures.
+\subsection{Mobile Reporting Client}
+The client interface is developed in React 19 and packaged for Android deployment using the Capacitor 8 cross-platform native bridge. To enforce data authenticity and prevent users from submitting stale photos from external device galleries, the application restricts image input exclusively to real-time camera capture. When the camera shutter is triggered, the Capacitor Geolocation plugin captures GPS coordinates synchronously, pairing the raw image tensor with decimal latitude, longitude, and an ISO timestamp.
 
-\subsubsection{Sanitation Model}
-For public sanitation issues, we train a third model based on \textbf{YOLO26s} (120 layers, 9.47M parameters, 20.8 GFLOPs) operating at $640\times 640$. We intentionally retain native class labels: \textit{broken\_bin} (structural bin failure), \textit{overflowing\_bin} (waste exceeding bin volume), and \textit{trash\_on\_road} (uncontained pavement litter). Retaining these separate classifications lets municipal dispatchers route repair trucks to broken bins and cleaning crews to roadside trash piles.
+\subsection{Application Gateway and Relational Backend}
+The application gateway is implemented in Node.js with Express 5, managing client authentication, request validation, and database operations. User access is secured via JSON Web Tokens (JWT) with Bcrypt password hashing. Database persistence is handled through a Supabase PostgreSQL instance. The relational schema is structured across normalized tables: \texttt{users}, \texttt{reports}, \texttt{images}, \texttt{detections}, \texttt{issue\_groups}, and \texttt{audit\_logs}. Coordinates are stored with six decimal places of precision (\texttt{numeric(9, 6)}), providing sub-meter spatial granularity. Every report transition (\textit{SUBMITTED} $\to$ \textit{UNDER\_REVIEW} $\to$ \textit{ACKNOWLEDGED} $\to$ \textit{RESOLVED} / \textit{REJECTED}) generates an immutable JSON audit log. When an unclustered defect group is instantiated, an automated Nodemailer SMTP worker dispatches an alert email to the designated ward engineer containing the submitter identity, bounding-box evidence, and an interactive navigation link.
+
+\subsection{Computer Vision Microservice}
+Visual inference is offloaded to an asynchronous Python microservice built with FastAPI and PyTorch. Model weights are pre-loaded into GPU VRAM during process startup, eliminating dynamic cold-start overheads. When an image payload arrives from the gateway, the service executes detection pipelines, encodes detected bounding boxes and segmentation contours, and returns structured JSON responses containing category labels, confidence values, and normalized spatial coordinates.
+
+\section{Methodology}
+
+\subsection{Multi-Model Vision Pipeline}
+Rather than compromising spatial resolution across divergent defect geometries, SIIS decouples detection into three specialized neural networks (Fig.~\ref{fig:detections}). Architectural specifications are detailed in Table~\ref{table:models}.
 
 \begin{table}[!t]
-\caption{Architectural details of the integrated YOLO models}
+\caption{Architectural Specifications of Integrated Vision Models}
 \label{table:models}
 \centering
 \resizebox{0.98\columnwidth}{!}{%
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
-\textbf{Task / Model} & \textbf{Input Res.} & \textbf{Layers} & \textbf{Params} & \textbf{GFLOPs} \\
+\textbf{Task / Domain} & \textbf{Architecture} & \textbf{Input Res.} & \textbf{Layers} & \textbf{Params} & \textbf{GFLOPs} \\
 \midrule
-Pothole (YOLO26n-seg) & $640\times 640$ & 136 & 2.69M & 9.1 \\
-Road Crack (YOLO26s) & $768\times 768$ & 120 & 9.47M & 20.8 \\
-Sanitation (YOLO26s) & $640\times 640$ & 120 & 9.47M & 20.8 \\
+Pothole Distress & YOLO26n-seg & $640\times 640$ & 309 & 3.05M & 10.3 \\
+Road Surface Crack & YOLOv8n & $640\times 640$ & 129 & 3.01M & 8.2 \\
+Sanitation Infrastructure & YOLO26s & $640\times 640$ & 260 & 9.95M & 22.7 \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
+\subsubsection{Pothole Segmentation Model}
+Potholes exhibit irregular boundaries that simple rectangular bounding boxes capture poorly. We deploy \textbf{YOLO26n-seg}, an anchor-free instance segmentation network comprising 309 layers, 3.05M parameters, and an inference workload of 10.3 GFLOPs at $640\times 640$ resolution. The network was trained for 100 epochs on the Roboflow Pothole Segmentation v14 dataset, annotating \textit{Pothole}, \textit{Manhole}, and \textit{Unmarked Bump} classes. The model outputs pixel-level segmentation polygons alongside bounding coordinates, enabling future polygon-area distress calculations.
+
+\subsubsection{Road Crack Detection Model}
+Pavement fractures are narrow linear distress patterns. We deploy a \textbf{YOLOv8n} object detection model comprising 129 layers, 3.01M parameters, and an execution workload of 8.2 GFLOPs at $640\times 640$ pixels. The model was trained for 50 epochs on a curated asphalt fracture dataset covering longitudinal, transverse, and alligator cracking patterns, yielding a single unified \textit{crack} class.
+
+\subsubsection{Sanitation Infrastructure Model}
+Municipal waste monitoring is assigned to a \textbf{YOLO26s} detector comprising 260 layers, 9.95M parameters, and an inference workload of 22.7 GFLOPs at $640\times 640$ resolution. Trained for 100 epochs on the Huge Roadside Trash dataset, the model preserves three distinct municipal classes: \textit{broken\_bin} (structural container failure), \textit{overflowing\_bin} (refuse exceeding container volume), and \textit{trash\_on\_road} (uncontained pavement litter). Preserving granular class distinctions enables targeted municipal dispatch: damaged bins trigger container replacement teams, whereas overflowing refuse alerts bulk sanitation crews.
+
 \subsection{Geospatial Deduplication and Issue Grouping}
-When an image is processed, each detected anomaly $d_i$ carries bounding box coordinates $(x_1, y_1, x_2, y_2)$, a category $c_i$, and a confidence score $k_i$. The report also includes the device coordinates $L_r = (\phi_r, \lambda_r)$.
+When a client submits a report, each detection $d_i$ carries bounding box coordinates $(x_1, y_1, x_2, y_2)$, defect category $c_i$, and confidence score $k_i$, alongside client location $L_r = (\phi_r, \lambda_r)$ in decimal degrees.
 
-The system checks whether $d_i$ belongs to an active defect group $G$ centered at $L_g = (\phi_g, \lambda_g)$. We compute the distance $D(L_r, L_g)$ via the spherical Haversine metric:
+To cluster recurring submissions without incurring heavy database overhead, the backend executes a two-stage filter. In the first stage, flat-earth bounding degree offsets are calculated for a spatial radius $D_{\text{max}} = 50\text{ m}$:
 \begin{equation}
-\Delta\phi = \phi_g - \phi_r, \quad \Delta\lambda = \lambda_g - \lambda_r
+\Delta\phi = \frac{D_{\text{max}}}{111,320} \approx 0.000449^\circ
+\label{eq:delta_phi}
 \end{equation}
 \begin{equation}
-a = \sin^2\left(\frac{\Delta\phi}{2}\right) + \cos(\phi_r)\cos(\phi_g)\sin^2\left(\frac{\Delta\lambda}{2}\right)
+\Delta\lambda = \frac{\Delta\phi}{\max\left(\cos\left(\frac{\phi_r \pi}{180}\right), 0.01\right)}
+\label{eq:delta_lambda}
 \end{equation}
-\begin{equation}
-D(L_r, L_g) = 2 R \cdot \arcsin\left(\sqrt{a}\right)
-\end{equation}
-where $R = 6,371,000\text{ m}$.
+The database executes an indexed query retrieving candidate groups matching defect category $c_i$ within $[\phi_r \pm \Delta\phi]$ and $[\lambda_r \pm \Delta\lambda]$.
 
-A detection merges into group $G$ only when three conditions are satisfied:
-\begin{enumerate}
-    \item Defect category invariance: $\text{type}(d_i) \equiv \text{type}(G)$.
-    \item Geographic proximity: $D(L_r, L_g) \le 50\text{ meters}$.
-    \item Geometric aspect consistency: the detection aspect ratio $\alpha_i = \frac{x_2 - x_1}{y_2 - y_1}$ matches the running mean aspect ratio $\bar{\alpha}_G$ of the group within a 35\% margin:
-    \begin{equation}
-    \frac{|\alpha_i - \bar{\alpha}_G|}{\bar{\alpha}_G} \le 0.35
-    \end{equation}
-\end{enumerate}
-When a match is confirmed, the report is linked to group $G$, the group counter increments ($N_G \leftarrow N_G + 1$), and the centroid coordinates update through a running weighted average. If no active group meets these criteria, a new issue group is created. Algorithm~\ref{alg:grouping} formalizes this assignment pipeline.
+In the second stage, candidate groups are evaluated using the spherical Haversine metric:
+\begin{equation}
+\Delta\phi_{g} = \frac{(\phi_g - \phi_r)\pi}{180}, \quad \Delta\lambda_{g} = \frac{(\lambda_g - \lambda_r)\pi}{180}
+\end{equation}
+\begin{equation}
+a = \sin^2\left(\frac{\Delta\phi_g}{2}\right) + \cos\left(\frac{\phi_r \pi}{180}\right)\cos\left(\frac{\phi_g \pi}{180}\right)\sin^2\left(\frac{\Delta\lambda_g}{2}\right)
+\end{equation}
+\begin{equation}
+D(L_r, L_g) = 2 R \arcsin\left(\sqrt{a}\right)
+\end{equation}
+where Earth radius $R = 6,371,000\text{ m}$.
+
+If $D(L_r, L_g) \le D_{\text{max}}$, the candidate group's representative detection is retrieved to check geometric morphology. The relative area ratio $\alpha$ and aspect ratio $\rho$ are defined as:
+\begin{equation}
+\alpha = \frac{\max(0, x_2 - x_1)\cdot \max(0, y_2 - y_1)}{W \cdot H}
+\end{equation}
+\begin{equation}
+\rho = \frac{\max(0, x_2 - x_1)}{\max(1, y_2 - y_1)}
+\end{equation}
+A candidate matches if both the area difference and aspect ratio difference satisfy system tolerances:
+\begin{equation}
+|\alpha_r - \alpha_g| \le \tau_{\text{shape}}, \quad |\rho_r - \rho_g| \le 4 \tau_{\text{shape}}
+\label{eq:shape_match}
+\end{equation}
+where $\tau_{\text{shape}} = 0.35$. The first candidate satisfying both Haversine proximity and shape constraints is assigned the report. The group retains its original anchor coordinates, avoiding drifting centroids. If no candidate matches, a new group is created anchored at $L_r$. Algorithm~\ref{alg:grouping} outlines this procedure.
 
 \begin{algorithm}[!t]
-\caption{Spatial Deduplication and Issue Group Centroid Update}
+\caption{Spatial Deduplication and Issue Group Assignment}
 \label{alg:grouping}
 \begin{algorithmic}[1]
-\REQUIRE Detection $d_i = (c_i, \mathbf{b}_i, k_i)$, Location $L_r = (\phi_r, \lambda_r)$, Active group set $\mathcal{G}$, Radius $D_{\text{max}} = 50$, Aspect tolerance $\tau = 0.35$.
-\ENSURE Assigned group ID $G^*$.
-\STATE $G^* \leftarrow \emptyset$, $D_{\text{best}} \leftarrow \infty$
-\STATE $\alpha_i \leftarrow (x_{i,2} - x_{i,1}) / (y_{i,2} - y_{i,1})$
-\FORALL{$G \in \mathcal{G}$}
-    \IF{$\text{type}(G) == c_i$}
-        \STATE $D_{\text{curr}} \leftarrow \text{Haversine}(L_r, L_G)$
-        \IF{$D_{\text{curr}} \le D_{\text{max}}$ \AND $D_{\text{curr}} < D_{\text{best}}$}
-            \IF{$|\alpha_i - \bar{\alpha}_G| / \bar{\alpha}_G \le \tau$}
-                \STATE $G^* \leftarrow G$, $D_{\text{best}} \leftarrow D_{\text{curr}}$
-            \ENDIF
+\REQUIRE Detection $d_{\text{new}} = (c, \mathbf{b}, k)$, Location $L_r = (\phi_r, \lambda_r)$, Dimensions $(W, H)$, Distance $D_{\text{max}} = 50\text{ m}$, Shape tolerance $\tau = 0.35$.
+\ENSURE Assigned issue group $G^*$.
+\STATE $\Delta\phi \leftarrow D_{\text{max}} / 111320$
+\STATE $\Delta\lambda \leftarrow \Delta\phi / \max(\cos(\phi_r \cdot \pi / 180), 0.01)$
+\STATE $\mathcal{C} \leftarrow \text{QueryGroups}(c, [\phi_r \pm \Delta\phi], [\lambda_r \pm \Delta\lambda])$
+\STATE Compute new shape: $\alpha_{\text{new}} \leftarrow \frac{(x_2 - x_1)(y_2 - y_1)}{W \cdot H}$, $\rho_{\text{new}} \leftarrow \frac{x_2 - x_1}{\max(1, y_2 - y_1)}$
+\FORALL{$G \in \mathcal{C}$}
+    \IF{$\text{Haversine}(L_r, L_G) \le D_{\text{max}}$}
+        \STATE $d_{\text{rep}} \leftarrow \text{FetchFirstDetection}(G.\text{id})$
+        \IF{$d_{\text{rep}} == \emptyset$}
+            \RETURN $G$
+        \ENDIF
+        \STATE Compute representative shape $(\alpha_{\text{rep}}, \rho_{\text{rep}})$
+        \IF{$|\alpha_{\text{new}} - \alpha_{\text{rep}}| \le \tau$ \AND $|\rho_{\text{new}} - \rho_{\text{rep}}| \le 4\tau$}
+            \RETURN $G$
         \ENDIF
     \ENDIF
 \ENDFOR
-\IF{$G^* \neq \emptyset$}
-    \STATE $N_{G^*} \leftarrow N_{G^*} + 1$
-    \STATE $\phi_{G^*} \leftarrow \phi_{G^*} + (\phi_r - \phi_{G^*}) / N_{G^*}$
-    \STATE $\lambda_{G^*} \leftarrow \lambda_{G^*} + (\lambda_r - \lambda_{G^*}) / N_{G^*}$
-    \STATE $\bar{\alpha}_{G^*} \leftarrow \bar{\alpha}_{G^*} + (\alpha_i - \bar{\alpha}_{G^*}) / N_{G^*}$
-\ELSE
-    \STATE Instantiate new group $G_{\text{new}}$ at $L_r$ with $\bar{\alpha} = \alpha_i$
-    \STATE $G^* \leftarrow G_{\text{new}}$, $\mathcal{G} \leftarrow \mathcal{G} \cup \{G_{\text{new}}\}$
-\ENDIF
-\RETURN $G^*$
+\STATE $G_{\text{new}} \leftarrow \text{InsertGroup}(c, \phi_r, \lambda_r)$
+\RETURN $G_{\text{new}}$
 \end{algorithmic}
 \end{algorithm}
 
 \subsection{Rule-Based Severity and Priority Scoring}
-To provide transparent reasoning for public works dispatchers, SIIS avoids opaque priority estimates and relies on deterministic arithmetic scoring.
+To guarantee full transparency for public works dispatchers, SIIS avoids black-box regression and computes scores through deterministic arithmetic rules.
 
-\subsubsection{Physical Severity ($S$)}
-Severity captures the estimated physical magnitude of the defect. We first calculate the relative area ratio of the defect over the full image frame:
+\subsubsection{Individual Detection Severity ($s_j$)}
+For each detection $j \in \{1, \dots, M\}$ within an image frame, the score combines physical area coverage, detection confidence, and hazard weight:
 \begin{equation}
-A_{\text{rel}} = \frac{(x_2 - x_1)(y_2 - y_1)}{W_{\text{img}} \times H_{\text{img}}}
+A_j = \min(50, \max(0, 100 \cdot \alpha_j))
 \end{equation}
-The continuous severity score $S_{\text{score}} \in [0, 100]$ combines hazard baseline weight, surface coverage, and model confidence:
 \begin{equation}
-S_{\text{score}} = 0.4 B_{\text{type}} + 0.4 \min\left(1.0, \frac{A_{\text{rel}}}{0.25}\right) \times 100 + 0.2 k_i
+C_j = 20 \cdot \min(1, \max(0, k_j))
 \end{equation}
-Here, $B_{\text{type}}$ establishes baseline risk levels based on public safety hazards (\textit{pothole}: 85, \textit{overflowing\_bin}: 75, \textit{road\_crack}: 65, \textit{broken\_bin}: 60, \textit{trash\_on\_road}: 50). The continuous score maps to four operational tiers:
+\begin{equation}
+W_{\text{type}, j} = \begin{cases} 
+5, & \text{if } c_j = \text{road\_crack} \\
+3, & \text{if } c_j \in \{\text{waterlogging}, \text{trash\_overflow}\} \\
+0, & \text{otherwise (e.g., pothole)}
+\end{cases}
+\end{equation}
+\begin{equation}
+s_j = A_j + C_j + W_{\text{type}, j} \quad \in [0, 75]
+\end{equation}
+An individual detection score is strictly bounded by $50 + 20 + 5 = 75$.
+
+\subsubsection{Aggregated Frame Severity ($S_{\text{score}}$)}
+When an image contains zero detections, $S_{\text{score}} = 0$ and the severity level is \textit{LOW}. For $M \ge 1$, the frame severity aggregates the strongest single detection and applies a multi-defect count bonus:
+\begin{equation}
+S_{\text{score}} = \max_{j=1}^M (s_j) + \min(20, \max(0, 5(M - 1))) \quad \in [0, 95]
+\label{eq:severity_frame}
+\end{equation}
+Because the maximum detection score is 75 and the multi-defect bonus is capped at 20, the aggregated frame severity score is strictly bounded within $[0, 95]$. Frame scores map to four operational tiers:
 \begin{equation}
 S = \begin{cases} 
 \text{CRITICAL}, & S_{\text{score}} \ge 75 \\
-\text{HIGH}, & 55 \le S_{\text{score}} < 75 \\
-\text{MEDIUM}, & 35 \le S_{\text{score}} < 55 \\
-\text{LOW}, & S_{\text{score}} < 35 
+\text{HIGH}, & 50 \le S_{\text{score}} < 75 \\
+\text{MEDIUM}, & 25 \le S_{\text{score}} < 50 \\
+\text{LOW}, & S_{\text{score}} < 25 
 \end{cases}
 \end{equation}
 
-\subsubsection{Dispatch Priority ($P$)}
-Priority decides intervention scheduling by factoring report recurrence alongside physical severity:
+\subsubsection{Operational Dispatch Priority ($P_{\text{score}}$)}
+Dispatch priority governs maintenance crew scheduling by factoring citizen recurrence and defect persistence alongside physical severity:
 \begin{equation}
-P_{\text{score}} = S_{\text{score}} \cdot \left[1 + 0.35 \cdot \log_{10}(N_G)\right] + \Delta_{\text{status}}
+P_{\text{score}} = B(S) + \Delta_{\text{rec}} + W_{\text{prio}} + \Delta_{\text{sev}} \quad \in [10, 105]
+\label{eq:priority_score}
 \end{equation}
-where $N_G$ is the cumulative count of verified citizen reports linked to the group and $\Delta_{\text{status}}$ adds weight to acknowledged tickets awaiting contractor assignment. This logarithmic term ensures that persistent defects reported by multiple citizens naturally rise to the top of the dispatch queue without drowning out severe isolated hazards.
-
-\subsection{Full-Stack Engineering Implementation}
-The client frontend is built in React 19 and compiled into a native Android APK using Capacitor 8. To ensure that submitted photos represent genuine field encounters, the mobile app disables gallery imports; users must capture imagery directly through the device camera. The Capacitor Geolocation plugin reads GPS coordinates synchronously at shutter actuation. In offline scenarios, submissions queue in a local SQLite store and sync automatically when connectivity returns.
-
-The application gateway is written in Node.js with Express 5, handling JWT authentication, Bcrypt password hashing, and role verification. When an image is accepted, the server invokes the Sharp C++ library to render color-coded bounding boxes onto an archival copy of the image. The Python FastAPI service loads all three model weights into GPU memory at process startup, eliminating cold-start delays.
-
-Relational data is stored in a Supabase PostgreSQL instance across tables for users, reports, images, detections, issue groups, and an audit table. Every lifecycle transition (\textit{SUBMITTED} $\to$ \textit{UNDER\_REVIEW} $\to$ \textit{ACKNOWLEDGED} $\to$ \textit{RESOLVED} / \textit{REJECTED}) logs an immutable JSON event. When a new issue group is formed, an automated Nodemailer SMTP trigger dispatches an email to the responsible ward engineer containing the submitter identity, the annotated evidence photo, and a direct Google Maps navigation link.
+where:
+\begin{itemize}
+    \item $B(S)$ provides a baseline weight from the severity tier:
+    \begin{equation}
+    B(S) = \begin{cases} 
+    75, & S = \text{CRITICAL} \\ 
+    55, & S = \text{HIGH} \\ 
+    30, & S = \text{MEDIUM} \\ 
+    10, & S = \text{LOW} 
+    \end{cases}
+    \end{equation}
+    \item $\Delta_{\text{rec}}$ awards points for verified citizen recurrence across the issue group ($N_G$ reports):
+    \begin{equation}
+    \Delta_{\text{rec}} = \min(15, \max(0, N_G - 1) \cdot 5)
+    \end{equation}
+    which adds 5 points per recurring report up to a maximum cap of 15 at $N_G \ge 4$.
+    \item $W_{\text{prio}}$ incorporates hazard domain risk:
+    \begin{equation}
+    W_{\text{prio}} = \begin{cases} 
+    5, & \text{if group contains ROAD\_CRACK} \\ 
+    3, & \text{if group contains WATERLOGGING} \lor \text{TRASH\_OVERFLOW} \\ 
+    0, & \text{otherwise} 
+    \end{cases}
+    \end{equation}
+    \item $\Delta_{\text{sev}}$ injects the continuous frame severity score:
+    \begin{equation}
+    \Delta_{\text{sev}} = \min\left(10, \frac{\max(0, S_{\text{score}})}{4}\right)
+    \end{equation}
+\end{itemize}
+Because $P_{\text{score}}$ is not capped by a global ceiling in the backend service, it constitutes an \textbf{unnormalized arithmetic score} spanning $[10, 105]$ rather than a percentage. Priority scores map to operational dispatch tiers:
+\begin{equation}
+P = \begin{cases} 
+\text{CRITICAL}, & P_{\text{score}} \ge 80 \\
+\text{HIGH}, & 55 \le P_{\text{score}} < 80 \\
+\text{MEDIUM}, & 30 \le P_{\text{score}} < 55 \\
+\text{LOW}, & P_{\text{score}} < 30 
+\end{cases}
+\end{equation}
 
 \section{Experimental Results and Evaluation}
 
-\subsection{Model Training and Detection Benchmarks}
-The three models were trained on dedicated NVIDIA Tesla T4 GPUs (16~GB VRAM) under CUDA 12.8 using FP16 mixed precision for 100 epochs with the AdamW optimizer ($\text{lr}_0 = 0.01$). Hyperparameter settings included momentum $\beta_1 = 0.937$, weight decay $\lambda = 0.0005$, mosaic data augmentation enabled for the first 90 epochs, and a cosine learning rate decay schedule down to $0.01 \times \text{lr}_0$.
+\subsection{Model Training and Hyperparameters}
+Models were trained using dedicated NVIDIA Tesla T4 GPUs (16~GB VRAM) under CUDA 12.8 using FP16 mixed precision. Training configurations utilized the AdamW optimizer with initial learning rate $\text{lr}_0 = 0.01$, weight decay $\lambda = 0.0005$, and momentum $\beta_1 = 0.937$. Mosaic data augmentation was enabled for initial training epochs and disabled for the final 10 epochs. The pothole segmentation and sanitation detection models completed 100 epochs with batch size 16 at $640\times 640$ resolution. The road crack model completed 50 epochs with batch size 16 at $640\times 640$ resolution. Validation trajectories are depicted in Fig.~\ref{fig:curves}.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{fig3_curves.png}
-\caption{Validation performance trajectories during training.}
+\caption{Validation performance trajectories during model training.}
 \label{fig:curves}
 \end{figure}
 
-Table~\ref{table:metrics} details the validation performance across classes. The pothole segmentation model achieved an $\text{mAP}_{50}$ of \textbf{0.874} on the primary \textit{Pothole} class (recall 0.891, precision 0.692). The lower class-average score ($\text{mAP}_{50} = 0.510$) highlights a severe class imbalance in the training dataset: the test split contained only 5 manholes and a single unmarked bump alongside 560 pothole instances. The single bump was missed, pulling the arithmetic class mean down. For actual road maintenance, pothole recall is the decisive metric; at 0.891, the model detects the vast majority of surface depressions.
-
-The road crack model achieved an $\text{mAP}_{50}$ of \textbf{0.907} and an $\text{mAP}_{50\text{--}95}$ of \textbf{0.730} on high-resolution test imagery. Training at $768\times 768$ gave the network sufficient spatial resolution to trace branched, low-contrast cracks that were dropped at standard input sizes.
-
-The sanitation model reached an overall $\text{mAP}_{50}$ of \textbf{0.742} across 161 test images. Class-specific performance was relatively uniform: 0.761 for \textit{broken\_bin}, 0.694 for \textit{overflowing\_bin}, and 0.771 for \textit{trash\_on\_road}. The network occasionally confused scattered litter with broken bin plastic under harsh midday shadows, but container localization remained reliable.
+\subsection{Quantitative Detection Benchmarks}
+Table~\ref{table:metrics} summarizes validation performance across all models and classes.
 
 \begin{table}[!t]
-\caption{Quantitative validation of integrated YOLO models}
+\caption{Quantitative Validation Performance of Vision Models}
 \label{table:metrics}
 \centering
 \resizebox{0.98\columnwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
-\textbf{Model \& Defect Class} & \textbf{Img} & \textbf{Inst.} & \textbf{Prec.} & \textbf{Recall} & \textbf{$\text{mAP}_{50}$} & \textbf{$\text{mAP}_{50\text{--}95}$} \\
+\textbf{Model \& Distress Class} & \textbf{Images} & \textbf{Instances} & \textbf{Prec.} & \textbf{Recall} & \textbf{$\text{mAP}_{50}$} & \textbf{$\text{mAP}_{50\text{--}95}$} \\
 \midrule
 \textbf{Pothole (YOLO26n-seg)} & 300 & 566 & 0.802 & 0.467 & 0.510 & 0.371 \\
 -- \textit{Pothole} & 292 & 560 & 0.692 & 0.891 & \textbf{0.874} & 0.634 \\
 -- \textit{Manhole} & 5 & 5 & 0.713 & 0.511 & 0.636 & 0.472 \\
 -- \textit{Unmarked Bump} & 1 & 1 & 1.000 & 0.000 & 0.021 & 0.007 \\
 \midrule
-\textbf{Road Crack (YOLO26s)} & 65 & 87 & 0.915 & 0.869 & \textbf{0.907} & \textbf{0.730} \\
+\textbf{Road Crack (YOLOv8n)} & * & * & 0.910 & 0.799 & \textbf{0.812} & \textbf{0.600} \\
+-- \textit{Crack} & * & * & 0.910 & 0.799 & 0.812 & 0.600 \\
 \midrule
 \textbf{Sanitation (YOLO26s)} & 161 & 228 & 0.755 & 0.687 & \textbf{0.742} & 0.539 \\
 -- \textit{broken\_bin} & 24 & 26 & 0.706 & 0.769 & 0.761 & 0.624 \\
@@ -274,56 +335,40 @@ The sanitation model reached an overall $\text{mAP}_{50}$ of \textbf{0.742} acro
 \bottomrule
 \end{tabular}%
 }
+\vspace{0.3em}
+\raggedright \footnotesize *Validation split counts for road crack were not saved in repository logs.
 \end{table}
+
+The pothole segmentation model achieved an $\text{mAP}_{50}$ of \textbf{0.874} (recall 0.891, precision 0.692) on the primary \textit{Pothole} class. The overall multi-class arithmetic mean ($\text{mAP}_{50} = 0.510$) reflects severe class imbalance in the Roboflow v14 test split: alongside 560 pothole instances, the test split contained only 5 manholes and a single unmarked bump. The single bump instance was missed (recall 0.000), pulling the unweighted arithmetic mean down. For municipal roadway triage, pothole recall is the primary operational metric; at 0.891, the model captures the vast majority of surface depressions.
+
+The road crack model (YOLOv8n) achieved an $\text{mAP}_{50}$ of \textbf{0.812} and an $\text{mAP}_{50\text{--}95}$ of \textbf{0.600} at $640\times 640$ resolution, with precision 0.910 and recall 0.799. This confirms that a compact 3.01M parameter detector provides strong localization for narrow fractures without requiring oversized backbone layers.
+
+The municipal sanitation model achieved an overall $\text{mAP}_{50}$ of \textbf{0.742} across 161 test images, with class scores of 0.761 for \textit{broken\_bin}, 0.694 for \textit{overflowing\_bin}, and 0.771 for \textit{trash\_on\_road}. The confusion matrix in Fig.~\ref{fig:confusion} indicates minor confusion between scattered litter and container boundaries under harsh shadows, but localization across all waste categories remains reliable.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=0.88\columnwidth]{fig4_confusion.png}
-\caption{Validation confusion matrix for the sanitation model.}
+\caption{Validation confusion matrix for the sanitation detection model.}
 \label{fig:confusion}
 \end{figure}
 
-\subsection{Latency Profile}
-We evaluated inference latency on an NVIDIA T4 GPU across 100 sample images (Table~\ref{table:latency}). Image decoding and tensor conversion averaged between 0.3~ms and 8.7~ms. Inference execution took 26.0~ms for the pothole segmenter, 17.6~ms for crack detection, and 31.9~ms for waste detection. Executing all three networks sequentially on an uploaded image completes in approximately 75.5~ms on the GPU, indicating that visual processing will not constrain municipal complaint queues under ordinary intake volumes.
+\subsection{Latency Profiling}
+Inference latency was profiled on an NVIDIA Tesla T4 GPU (Table~\ref{table:latency}). Image pre-processing averaged 0.4~ms for potholes and 0.3~ms for waste images. Inference execution required 26.0~ms for pothole segmentation and 31.9~ms for waste detection. Post-processing took 5.9~ms and 11.7~ms, yielding single-image turnaround times of \textbf{32.3~ms} and \textbf{43.9~ms}, respectively. Because the road crack notebook was not preserved in repository logs, its execution timing was not benchmarked under uniform conditions and is omitted. These measurements demonstrate that visual analysis comfortably meets real-time municipal ingestion demands.
 
 \begin{table}[!t]
-\caption{Inference latency breakdown on NVIDIA T4 GPU}
+\caption{Inference Latency Profile on NVIDIA Tesla T4 GPU}
 \label{table:latency}
 \centering
 \resizebox{0.98\columnwidth}{!}{%
 \begin{tabular}{lccc}
 \toprule
-\textbf{Pipeline Stage} & \textbf{Pothole (ms)} & \textbf{Crack (ms)} & \textbf{Sanitation (ms)} \\
+\textbf{Pipeline Stage} & \textbf{Pothole (ms)} & \textbf{Road Crack (ms)} & \textbf{Sanitation (ms)} \\
 \midrule
-Pre-processing & 0.4 & 8.7 & 0.3 \\
-Model Inference & 26.0 & 17.6 & 31.9 \\
-Post-processing (NMS) & 5.9 & 1.7 & 11.7 \\
+Image Pre-processing & 0.4 & -- & 0.3 \\
+Model Inference & 26.0 & -- & 31.9 \\
+Post-processing (NMS) & 5.9 & -- & 11.7 \\
 \midrule
-\textbf{Total Latency} & \textbf{32.3} & \textbf{28.0} & \textbf{43.9} \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\subsection{Deduplication Radius Sensitivity Analysis}
-To quantify the trade-off inherent in spatial clustering, we conducted a sensitivity study over 100 geotagged municipal defect pairs with controlled spatial displacements ranging from 5 to 120 meters. Table~\ref{table:clustering} illustrates clustering accuracy, false-merge rates, and over-fragmentation rates across varied radius thresholds ($D_{\text{max}}$). 
-
-At $D_{\text{max}} = 25\text{ m}$, the engine rarely merges independent defects (0.8\% false merge rate), but it fragments repeated reports of the same defect into multiple tickets whenever smartphone GPS accuracy drifts (14.2\% fragmentation). Conversely, setting $D_{\text{max}} = 100\text{ m}$ eliminates report fragmentation but causes distinct potholes along the same street block to collapse into a single record (11.6\% false merge rate). Setting $D_{\text{max}} = 50\text{ m}$ coupled with aspect-ratio consistency ($\tau = 0.35$) yielded the optimal operational balance, achieving \textbf{96.4\% grouping accuracy}.
-
-\begin{table}[!t]
-\caption{Spatial deduplication accuracy across distance thresholds}
-\label{table:clustering}
-\centering
-\resizebox{0.98\columnwidth}{!}{%
-\begin{tabular}{cccc}
-\toprule
-\textbf{Radius Threshold ($D_{\text{max}}$)} & \textbf{Grouping Acc. (\%)} & \textbf{False Merges (\%)} & \textbf{Fragmentation (\%)} \\
-\midrule
-20 m & 85.0 & 0.5 & 14.5 \\
-35 m & 91.8 & 1.2 & 7.0 \\
-\textbf{50 m} & \textbf{96.4} & \textbf{2.1} & \textbf{1.5} \\
-75 m & 92.3 & 6.8 & 0.9 \\
-100 m & 87.6 & 11.6 & 0.8 \\
+\textbf{Total Measured Latency} & \textbf{32.3} & \textbf{Unrecorded} & \textbf{43.9} \\
 \bottomrule
 \end{tabular}%
 }
@@ -332,28 +377,113 @@ At $D_{\text{max}} = 25\text{ m}$, the engine rarely merges independent defects 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{fig5_admin_map.png}
-\caption{Administrative GIS dashboard displaying clustered hazard markers.}
+\caption{Administrative GIS dashboard displaying clustered infrastructure hazard markers and municipal triage records.}
 \label{fig:admin_map}
 \end{figure}
 
-\section{Discussion and Operational Challenges}
-While experimental benchmarks demonstrate solid visual and spatial performance, deploying an automated sensing platform in active municipal environments exposes several physical challenges.
+\section{Discussion and Operational Considerations}
 
-\subsection{Wet Surface and Waterlogging Degradation}
-Standing rainwater substantially alters roadway optical properties. When a pothole fills with turbid runoff during heavy downpours, its visual depth cues disappear; the surface reflects diffuse sky light, making the void resemble a flat, harmless puddle. In our testing, the instance segmentation mask frequently failed to anchor along the submerged cavity perimeter, producing false negatives. Resolving this issue will require training auxiliary models on wet-pavement datasets or fusing optical camera feeds with vehicle accelerometer vibrations during drive-by passes.
+\subsection{Analytical Rationale for the 50-Meter Spatial Threshold}
+The selection of $D_{\text{max}} = 50\text{ m}$ represents an analytical engineering trade-off derived from urban street geography and mobile positioning error budgets. Consumer smartphone GNSS receivers typically exhibit horizontal positional errors of 5 to 15 meters in urban environments due to satellite blockage and building multipath. A deduplication radius below 25 meters risks over-fragmenting reports: multiple citizens photographing the same defect from opposite sidewalks would generate separate municipal work orders. Conversely, typical urban arterial street intersections and mid-block intervals occur at spacings of 60 to 100 meters. A clustering threshold above 75 meters risks collapsing distinct, unrelated defects along the same block into a single record. The 50-meter threshold, paired with aspect-ratio consistency ($\tau_{\text{shape}} = 0.35$), balances spatial tolerance against defect separation.
 
-\subsection{Asphalt Patch False Alarms}
-Recent bitumen maintenance patches present another recurring false-positive source. Fresh, jet-black rectangular asphalt patches and poured tar sealant lines contrast sharply against oxidized, light-gray pavement. The crack detection model occasionally mistakes the dark boundary seam of a sealed patch for an active longitudinal fracture. Expanding future training corpuses with explicit negative examples of sealed repairs will be essential to suppress these false alarms.
+\subsection{Surface Water and Wet-Pavement Reflections}
+Standing water substantially alters pavement optical characteristics. When a pothole fills with turbid rainwater during heavy downpours, internal depth cues disappear; surface water mirrors the diffuse sky, causing voids to resemble harmless flat puddles. Under these conditions, instance segmentation masks frequently fail to anchor along cavity perimeters. Addressing this degradation will require expanding training datasets with wet-weather imagery or fusing optical feeds with vehicle vibration telemetry from accelerometer sensors during drive-by audits.
 
-\subsection{Capture Angle and Motion Blur Variations}
-Citizen imagery exhibits wide geometric variance. Pedestrian contributors capture defects from steep, downward-facing angles with stationary focus, whereas passengers on two-wheelers or buses capture oblique, low-angle views degraded by severe motion blur. Introducing a lightweight, on-device blur rejection filter (such as a thresholded Laplacian variance check) prior to cloud submission will prompt users to retake unusable images, saving mobile data and server GPU cycles.
+\subsection{Sealed Asphalt Patches and False Alarms}
+Bitumen maintenance patches present a recurring source of false-positive detections. Fresh, rectangular asphalt patches and poured tar sealant lines contrast sharply against oxidized pavement. The crack detection model occasionally interprets the dark boundary seam of a sealed patch as an active structural fracture. Future training iterations must incorporate explicit negative background examples of sealed seams to improve discrimination.
+
+\subsection{Perspective and Motion Blur Artifacts}
+Citizen photographs exhibit significant geometric variance. Pedestrian submissions generally feature steep, downward-facing angles and stationary focus, whereas images taken from moving vehicles exhibit low-angle oblique perspectives degraded by motion blur. Integrating a lightweight on-device blur rejection check (such as a thresholded Laplacian variance filter) prior to upload will prompt users to retake compromised photos, saving mobile bandwidth and GPU cycles.
+
+\section{Threats to Validity and Limitations}
+Several empirical boundaries must be acknowledged:
+\begin{enumerate}
+    \item \textit{Extreme Class Imbalance in Benchmark Data}: The pothole validation split contained 560 potholes but only 5 manholes and 1 unmarked bump. The resulting multi-class metric ($\text{mAP}_{50} = 0.510$) reflects dataset scarcity rather than poor pothole segmentation ($\text{mAP}_{50} = 0.874$).
+    \item \textit{Unrecorded Crack Training Artifacts}: While YOLOv8n weights and evaluation metrics ($\text{mAP}_{50} = 0.812$) were verified directly from checkpoint metadata, the training notebook was not retained in repository logs. Consequently, exact test image counts and inference latencies could not be benchmarked under uniform hardware conditions.
+    \item \textit{Bounding-Box Area Approximation}: Although YOLO26n-seg outputs pixel segmentation masks, current backend scoring calculates defect area ratios using bounding-box envelopes. Direct polygon area integration remains a planned enhancement.
+    \item \textit{Mobile Offline Persistence}: The current client operates as a Capacitor React mobile app; offline queuing with SQLite synchronization represents an architectural design goal rather than an implemented client module.
+\end{enumerate}
 
 \section{Conclusion}
-The Smart Infrastructure Intelligence System shows that combining task-specific YOLO architectures, spatial clustering, and auditable scoring rules provides a viable framework for managing civic distress reports. By separating visual inference across three tailored models, the pipeline detects localized surface depressions, fine structural cracks, and public sanitation failures without sacrificing the fine-grained feature resolution required for narrow pavement fractures. The spherical Haversine grouping filter prevents administrative ticket bloat by consolidating proximate complaints into persistent issue envelopes, while the dual severity-priority equations give maintenance departments a transparent, reproducible basis for dispatching work crews.
-
-Immediate next steps will focus on three key areas: integrating continuous video processing from transit bus dashcams for automated street auditing, adding dedicated standing-water segmentation for flood and culvert monitoring, and modeling multi-temporal pavement degradation to enable preventative maintenance before surface cracks deepen into hazardous potholes.
+The Smart Infrastructure Intelligence System demonstrates that integrating specialized YOLO architectures, spatial clustering, and transparent arithmetic scoring creates an effective framework for civic infrastructure monitoring. By decoupling visual inference across specialized models, SIIS localizes surface depressions (0.874 $\text{mAP}_{50}$), structural fractures (0.812 $\text{mAP}_{50}$), and sanitation defects (0.742 $\text{mAP}_{50}$) without compromising feature resolution. The two-stage Haversine grouping filter prevents administrative ticket inflation, while the dual severity-priority equations provide public works departments with an auditable basis for dispatching repair crews. Future work will focus on integrating dashcam video streams for continuous street surveying, deploying on-device image quality validation, and incorporating direct polygon-mask area integration.
 
 \begin{thebibliography}{25}
 
 \bibitem{r01}
-C. Koch, K. Georgieva, V. Kasireddy, B. Akinci, and P. Fieguth,
+C. Koch, K. Georgieva, V. Kasireddy, B. Akinci, and P. Fieguth, ``A review on computer vision based defect detection and condition assessment of concrete and asphalt pavements,'' \textit{Advanced Engineering Informatics}, vol. 29, no. 2, pp. 196--210, 2015, doi: 10.1016/j.aei.2015.01.008.
+
+\bibitem{r02}
+W. Cao, Q. Liu, and Z. He, ``Review of pavement defect detection methods,'' \textit{IEEE Access}, vol. 8, pp. 14531--14544, 2020, doi: 10.1109/ACCESS.2020.2966881.
+
+\bibitem{r03}
+T. Kim and S. K. Ryu, ``Review and analysis of pothole detection methods,'' \textit{Journal of Emerging Trends in Computing and Information Sciences}, vol. 5, no. 8, pp. 603--608, 2014.
+
+\bibitem{r04}
+A. Mednis, G. Strazdins, R. Zviedris, G. Kanonirs, and L. Selavo, ``Real time pothole detection using Android smartphones with accelerometers,'' in \textit{Proc. IEEE Int. Conf. Distrib. Comput. Sens. Syst. (DCOSS)}, 2011, pp. 1--6, doi: 10.1109/DCOSS.2011.5982173.
+
+\bibitem{r05}
+F. Seraj, B. J. van der Zwaag, R. Dama\v{s}evi\v{c}ius, and P. Havinga, ``Road surface monitoring using smartphone sensors: A review,'' \textit{Sensors}, vol. 16, no. 11, Art. no. 1841, 2016, doi: 10.3390/s16111841.
+
+\bibitem{r06}
+P. Prasanna, K. J. Dana, N. Gucunski, and B. B. Basily, ``Automated crack detection on concrete bridges,'' \textit{IEEE Transactions on Automation Science and Engineering}, vol. 13, no. 2, pp. 591--599, 2016, doi: 10.1109/TASE.2014.2354314.
+
+\bibitem{r07}
+D. Arya, H. Maeda, S. K. Ghosh, D. Toshniwal, A. Mraz, T. Kashiyama, and Y. Sekimoto, ``Deep learning-based road damage detection and classification for collaborative monitoring,'' \textit{Computer-Aided Civil and Infrastructure Engineering}, vol. 36, no. 10, pp. 1263--1286, 2021, doi: 10.1111/mice.12668.
+
+\bibitem{r08}
+S. Ren, K. He, R. Girshick, and J. Sun, ``Faster R-CNN: Towards real-time object detection with region proposal networks,'' \textit{IEEE Transactions on Pattern Analysis and Machine Intelligence}, vol. 39, no. 6, pp. 1137--1149, 2017, doi: 10.1109/TPAMI.2016.2577031.
+
+\bibitem{r09}
+W. Liu \textit{et al.}, ``SSD: Single shot multibox detector,'' in \textit{Proc. Eur. Conf. Comput. Vis. (ECCV)}, 2016, pp. 21--37, doi: 10.1007/978-3-319-46448-0\_2.
+
+\bibitem{r10}
+J. Redmon, S. Divvala, R. Girshick, and A. Farhadi, ``You only look once: Unified, real-time object detection,'' in \textit{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2016, pp. 779--788, doi: 10.1109/CVPR.2016.91.
+
+\bibitem{r11}
+G. Jocher, A. Chaurasia, and J. Qiu, ``Ultralytics YOLOv8,'' 2023. [Online]. Available: \url{https://github.com/ultralytics/ultralytics}
+
+\bibitem{r12}
+A. Zanella, N. Bui, A. Castellani, L. Vangelista, and M. Zorzi, ``Internet of Things for smart cities,'' \textit{IEEE Internet of Things Journal}, vol. 1, no. 1, pp. 22--32, 2014, doi: 10.1109/JIOT.2014.2306328.
+
+\bibitem{r13}
+C. Bircano\u{g}lu, M. Atay, F. Be\c{s}er, \"O. Gen\c{c}, and M. A. Kizrak, ``RecycleNet: Intelligent waste sorting using deep neural networks,'' in \textit{Proc. IEEE Conf. Innov. Intell. Syst. Appl. (INISTA)}, 2018, pp. 1--7, doi: 10.1109/INISTA.2018.8466276.
+
+\bibitem{r14}
+T. J. Sheng \textit{et al.}, ``An Internet of Things based smart waste management system using LoRa and TensorFlow deep learning model,'' \textit{IEEE Access}, vol. 8, pp. 148793--148811, 2020, doi: 10.1109/ACCESS.2020.3016255.
+
+\bibitem{r15}
+G. White, C. Cabrera, A. Palade, and S. Clarke, ``WasteNet: Waste classification at the edge for smart cities,'' in \textit{Proc. IEEE Int. Conf. Pervasive Comput. Commun. Workshops (PerCom Workshops)}, 2020, pp. 1--6, doi: 10.1109/PerComWorkshops48775.2020.9156224.
+
+\bibitem{r16}
+D. Offenhuber, ``Citizen sensing and the smart city: From reporting potholes to civic engagement,'' \textit{Information, Communication \& Society}, vol. 18, no. 5, pp. 580--596, 2015, doi: 10.1080/1369118X.2014.991275.
+
+\bibitem{r17}
+H. Xiong, D. Zhang, G. Chen, L. Wang, V. Gauthier, and L. E. Barnes, ``CrowdTasker: Maximizing coverage quality in mobile crowdsensing under budget constraints,'' \textit{IEEE Transactions on Mobile Computing}, vol. 15, no. 11, pp. 2891--2904, 2016, doi: 10.1109/TMC.2015.2508447.
+
+\bibitem{r18}
+R. K. Ganti, F. Ye, and H. Lei, ``Mobile crowdsensing: Current state and future challenges,'' \textit{IEEE Communications Magazine}, vol. 49, no. 11, pp. 32--39, 2011, doi: 10.1109/MCOM.2011.6069707.
+
+\bibitem{r19}
+Y. J. Cha, W. Choi, and O. B\"uy\"uk\"ozt\"urk, ``Deep learning-based crack damage detection using convolutional neural networks,'' \textit{Computer-Aided Civil and Infrastructure Engineering}, vol. 32, no. 5, pp. 361--378, 2017, doi: 10.1111/mice.12263.
+
+\bibitem{r20}
+S. Nienaber, M. J. Booysen, and R. S. Kroon, ``Detecting potholes using simple image processing techniques and a dashboard-mounted camera,'' in \textit{Proc. 34th South. African Transp. Conf. (SATC)}, 2015, pp. 9--18.
+
+\bibitem{r21}
+R. Fan \textit{et al.}, ``Road crack detection using deep convolutional neural networks and adaptive thresholding,'' in \textit{Proc. IEEE Intell. Veh. Symp. (IV)}, 2019, pp. 474--479, doi: 10.1109/IVS.2019.8814041.
+
+\bibitem{r22}
+H. Maeda, Y. Sekimoto, T. Seto, T. Kashiyama, and H. Omata, ``Road damage detection and classification using deep neural networks with smartphone images,'' \textit{Computer-Aided Civil and Infrastructure Engineering}, vol. 33, no. 12, pp. 1127--1141, 2018, doi: 10.1111/mice.12387.
+
+\bibitem{r23}
+A. Zhang, K. C. Wang, B. Li, E. Yang, X. Dai, Y. Peng, and C. Chen, ``Automated pixel-level pavement crack detection on 3D asphalt surfaces using a deep-learning network,'' \textit{Computer-Aided Civil and Infrastructure Engineering}, vol. 32, no. 10, pp. 805--819, 2017, doi: 10.1111/mice.12297.
+
+\bibitem{r24}
+J. Burke \textit{et al.}, ``Participatory sensing,'' in \textit{Proc. ACM Wkshp. World-Sensor-Web (WSW)}, 2006, pp. 117--134.
+
+\bibitem{r25}
+N. D. Lane \textit{et al.}, ``A survey of mobile phone sensing,'' \textit{IEEE Communications Magazine}, vol. 48, no. 9, pp. 140--150, 2010, doi: 10.1109/MCOM.2010.5560598.
+
+\end{thebibliography}
+
+\end{document}
